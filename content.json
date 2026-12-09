@@ -528,7 +528,32 @@
   ],
   "shop": {
     "enabled": true,
-    "products": [],
+    "products": [
+      {
+        "type": "digital",
+        "title": {
+          "fa": "پریست",
+          "en": "یشسیبش"
+        },
+        "desc": {
+          "fa": "عالی",
+          "en": "شسبشسب"
+        },
+        "price": {
+          "fa": "340000",
+          "en": "2452"
+        },
+        "oldPrice": {
+          "fa": "750000",
+          "en": "24224"
+        },
+        "image": "",
+        "payLink": "",
+        "available": true,
+        "featured": false,
+        "id": "smxfxkhmkzm9l"
+      }
+    ],
     "title": {
       "fa": "",
       "en": ""
