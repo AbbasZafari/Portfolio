@@ -442,3 +442,12 @@ p{margin:0}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:600px){.form .two{grid-template-columns:minmax(0,1fr)}.accb span{display:none}.accb{padding:0 10px}}
 @media(max-width:480px){.top:has(.accb:not([hidden])) .tc{display:none}}
+
+.via{border:0;margin:0;padding:0;display:grid;gap:8px}
+.via legend{font-weight:700;font-size:15px;margin-bottom:8px;font-family:var(--sub)}
+.via-o{display:flex!important;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-weight:600!important}
+.via-o:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
+.via-o input{accent-color:var(--acc);width:18px;height:18px;min-height:0;margin:0}
+.via-o svg{width:20px;height:20px;flex:none}
+.contact.solo{grid-template-columns:minmax(0,1fr)}
+.contact.solo .form{max-width:760px;width:100%;margin-inline:auto}
