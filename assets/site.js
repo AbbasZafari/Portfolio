@@ -52,6 +52,7 @@ function socialLinks() {
   return out;
 }
 
+const THEMES = ['dark', 'paper', 'cinema', 'neon', 'white'], LAYOUTS = ['suite', 'reel', 'film', 'bento', 'phone'];
 function accHead() {
   const b = $('#accb'); if (!b) return;
   const show = C.settings.pages?.account !== false; b.hidden = !show; if (!show) return;
@@ -69,6 +70,8 @@ function chrome() {
   const H = document.documentElement;
   H.lang = lang; H.dir = lang === 'fa' ? 'rtl' : 'ltr';
   H.style.setProperty('--acc', safeColor(C.settings.accent));
+  const th = THEMES.includes(C.settings.theme) ? C.settings.theme : 'dark'; if (th === 'dark') delete H.dataset.theme; else H.dataset.theme = th;
+  try { localStorage.setItem('pf-theme', th + '|' + safeColor(C.settings.accent)); } catch {}
   const name = t(C.settings.siteName, lang), role = t(C.settings.role, lang);
   document.title = `${name} | ${role}`;
   $('#brand').textContent = name; accHead();
@@ -271,11 +274,44 @@ function wave(seed) {
   for (let i = 0; i < 120; i++) { s = s * 16807 % 2147483647; const h = 10 + (s / 2147483647) * 80 * (0.6 + 0.4 * Math.sin(i / 6)); d += `M${i * 5 + 2} ${(50 - h / 2).toFixed(1)}v${h.toFixed(1)}`; }
   return `<svg class="wave" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="var(--acc)" stroke-opacity=".7" stroke-width="2.2"/></svg>`;
 }
+/* ---------- home hero: alternative layouts (chosen in the admin) ---------- */
+function altHero(lay, list, reel, avail) {
+  const S = C.settings, title = esc(t(C.hero.title, lang)), lead = esc(t(C.hero.text, lang)), role = esc(t(S.role, lang)), hasAvail = !!t(S.availableText, lang);
+  const btns = `<div class="row">${reel ? `<button class="btn pri" type="button" id="reel">${icon('play')}${L('reel')}</button><a class="btn sec" href="#work">${L('seeWork')}</a>` : `<a class="btn pri" href="#work">${L('seeWork')}</a>${on('contact') ? `<a class="btn sec" href="#contact">${L('order')}</a>` : ''}`}</div>`;
+  const demo = S.demo ? `<p class="mute small" style="margin-top:22px">${L('sample')}</p>` : '';
+  const vidOf = w => w.type === 'video' ? safeUrl(w.video) : '';
+  const media = (w, r, auto) => { const v = auto && vidOf(w); return v ? `<video src="${esc(v)}" poster="${esc(imgOf(w, r))}" muted playsinline loop autoplay preload="metadata"></video>` : `<img loading="lazy" src="${esc(imgOf(w, r))}" alt="">`; };
+  const card = (w, r, cls = '') => `<button type="button" class="w x-th ${cls}" data-w="${esc(w.id)}" aria-label="${esc(t(w.title, lang))}">${media(w, r)}<span>${esc(t(w.title, lang))}</span></button>`;
+  const text = `<span class="role">${role}</span><h1 class="d hero-t">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${btns}${hasAvail ? `<div class="x-av">${avail}</div>` : ''}${demo}`;
+  if (!list.length && lay !== 'reel') return `<section class="band x-hero"><div class="wrap x-solo">${text}</div></section>`;
+  if (lay === 'reel') {
+    const w0 = list[0], rv = safeUrl(C.hero.reelVideo);
+    const bg = rv ? `<video class="x-bg" src="${esc(rv)}" muted playsinline loop autoplay preload="metadata"></video>` : w0 ? (vidOf(w0) ? `<video class="x-bg" src="${esc(vidOf(w0))}" poster="${esc(imgOf(w0, '16:9'))}" muted playsinline loop autoplay preload="metadata"></video>` : `<img class="x-bg" src="${esc(imgOf(w0, '16:9'))}" alt="">`) : '';
+    const strip = list.length ? `<div class="x-marq" aria-hidden="false"><div>${list.concat(list.length < 6 ? list : []).map(w => card(w, '16:9')).join('')}</div></div>` : '';
+    return `<section class="x-hero x-reel">${bg}<div class="wrap x-in">${text}</div>${reel ? `<button class="x-play" type="button" id="reel2" aria-label="${L('reel')}">${icon('play')}</button>` : ''}</section>${strip}`;
+  }
+  if (lay === 'film') {
+    const fr = list.concat(list.length < 5 ? list : []).slice(0, 10);
+    return `<section class="band x-hero"><div class="wrap"><div class="hero-top"><span class="role">${role}</span>${hasAvail ? avail : ''}</div><h1 class="d hero-t">${title}</h1><div class="x-film-row">${lead ? `<p class="lead">${lead}</p>` : ''}${btns}</div>${demo}</div>
+      <div class="x-film"><div class="x-holes"></div><div class="x-frames">${fr.map(w => card(w, '16:9')).join('')}</div><div class="x-holes"></div></div></section>`;
+  }
+  if (lay === 'bento') {
+    const b = list.slice(0, 4);
+    return `<section class="band x-hero"><div class="wrap x-bento"><div class="x-b-text">${text}</div><div class="x-b-grid n${b.length}">${b.map((w, i) => `<button type="button" class="w x-b x-b${i}" data-w="${esc(w.id)}">${media(w, i ? '16:9' : '4:5', !i)}<span class="tag">${esc(t(catOf(w.cat).name, lang))}</span><b>${esc(t(w.title, lang))}</b></button>`).join('')}</div></div></section>`;
+  }
+  const r = list.find(w => catOf(w.cat).look === 'phone') || list[0], others = list.filter(w => w !== r);
+  return `<section class="band x-hero"><div class="wrap x-ph"><div class="x-ph-text">${text}</div><div class="x-ph-stage">
+    ${others[0] ? `<div class="x-card c1">${card(others[0], '16:9')}</div>` : ''}
+    <button type="button" class="w x-phone" data-w="${esc(r.id)}" aria-label="${esc(t(r.title, lang))}">${media(r, '9:16', true)}<span class="x-ui"><b>@${esc(t(S.siteName, lang))}</b><span>${esc(t(r.title, lang))}</span></span><span class="x-side" aria-hidden="true">${icon('play')}${icon('chat')}${icon('download')}</span><span class="x-bar"></span></button>
+    ${others[1] ? `<div class="x-card c2">${card(others[1], '16:9')}</div>` : ''}</div></div></section>`;
+}
 function viewHome() {
   const S = C.settings, list = featured(), reel = safeUrl(C.hero.reelVideo) || safeUrl(C.hero.reelLink);
   const avail = `<span class="avail ${S.available ? '' : 'off'}"><i></i>${esc(t(S.availableText, lang) || '')}</span>`;
   const facts = (C.stats || []).filter(x => x.value).slice(0, 4);
-  return `<section class="band"><div class="wrap">
+  const lay = LAYOUTS.includes(S.layout) ? S.layout : 'suite';
+  const heroAlt = lay === 'suite' ? '' : altHero(lay, list, reel, avail);
+  return `${heroAlt || `<section class="band"><div class="wrap">
     <div class="hero-top"><span class="role">${esc(t(S.role, lang))}</span>${t(S.availableText, lang) ? avail : ''}</div>
     <h1 class="d hero-t">${esc(t(C.hero.title, lang))}</h1>
     <div class="hero-grid">
@@ -296,7 +332,7 @@ function viewHome() {
           <span class="ph" id="ph"></span>
         </div>
       </div>` : ''}
-    </div></div></section>
+    </div></div></section>`}
   ${on('work') ? `<section class="band" style="padding-top:0"><div class="wrap">
     ${marker(L('work'))}<div class="sec-h"><h2 class="d">${L('byCat')}</h2><a class="btn sec" href="#work">${L('allWork')}</a></div>
     <div class="tracks">${C.categories.map(c => { const ws = C.works.filter(w => w.cat === c.id); const r = c.look === 'phone' ? '9:16' : c.look === 'grid' ? '4:5' : c.ratio; return `<a class="track" href="#work" data-cat="${esc(c.id)}" style="--c:${safeColor(c.color)}"><span class="track-n"><b>${esc(t(c.name, lang))}</b><small>${num(ws.length)} ${L('items')}</small></span><span class="strip">${ws.slice(0, 8).map(w => `<img loading="lazy" style="aspect-ratio:${ratioOf(r)}" src="${esc(imgOf(w, r))}" alt="">`).join('')}</span></a>`; }).join('')}</div>
@@ -539,7 +575,7 @@ function route() {
   if (v === 'contact') $('#cf').addEventListener('submit', sendForm);
 }
 $('#app').addEventListener('click', e => {
-  if (e.target.closest('#reel')) return openReel();
+  if (e.target.closest('#reel, #reel2')) return openReel();
   const w = e.target.closest('.w'); if (w) { if (on('work')) location.hash = 'p-' + w.dataset.w; else openWork(w.dataset.w); return; }
   if (e.target.closest('.getf')) return openGet();
   const buy = e.target.closest('.prod .acts a[target]');

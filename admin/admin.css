@@ -131,3 +131,10 @@ input:disabled,button:disabled{opacity:.55}
 .hot-card{border-color:var(--acc)}
 .hot-card textarea{min-height:150px}
 .lockbox .pv{font-size:34px}
+
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.look{display:grid;gap:6px;text-align:start;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+.look[aria-pressed=true]{border-color:var(--acc,#ff3d2e);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#ff3d2e) 25%,transparent)}
+.look .sw{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.look .sw i{flex:1}.look .sw i:last-child{flex:.6}
+.look small{color:var(--mute);font-size:12.5px;line-height:1.6}

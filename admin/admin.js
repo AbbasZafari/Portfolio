@@ -500,11 +500,18 @@ function paneSocial() {
   <div class="card"><div class="two">${f('instagram', 'اینستاگرام', 'https://instagram.com/…')}${f('tiktok', 'تیک‌تاک', 'https://tiktok.com/@…')}${f('behance', 'بیهنس', 'https://behance.net/…')}${f('youtube', 'یوتیوب', 'https://youtube.com/@…')}${f('telegram', 'تلگرام', 'https://t.me/…')}${f('whatsapp', 'واتساپ (شماره با کد کشور)', '989121234567')}${f('aparat', 'آپارات', 'https://aparat.com/…')}${f('linkedin', 'لینکدین', 'https://linkedin.com/in/…')}${f('email', 'ایمیل', 'name@example.com')}${f('phone', 'تلفن', '+98…')}</div><div id="soc-warn" class="msg err" hidden></div></div>
   <div class="card"><h2>فرم تماس</h2><p class="mute">برای اینکه پیام‌های فرم سایت به ایمیل شما برسد: به web3forms.com بروید، ایمیل خود را وارد کنید، «Access Key» را که برایتان ایمیل می‌شود اینجا بگذارید.</p>${one('کلید فرم (Access Key)', 'settings.formKey', 'dir="ltr" autocomplete="off"')}</div>`;
 }
+const THEME_LIST = [['dark', 'استودیو تاریک', 'ظاهر فعلی؛ مشکی و قرمز', ['#0c0d0f', '#15171b', '#ff3d2e'], '#ff3d2e'], ['paper', 'کاغذی روشن', 'کرم روشن و قرمز؛ گرم و دوستانه', ['#f3efe6', '#fffdf8', '#e0301e'], '#e0301e'], ['cinema', 'سینمایی طلایی', 'مشکی گرم و طلایی؛ لوکس', ['#0e0c09', '#18140f', '#d6a24a'], '#d6a24a'], ['neon', 'نئون شب', 'سرمه‌ای تیره و فیروزه‌ای؛ مدرن', ['#060a16', '#0d1326', '#22d3ee'], '#22d3ee'], ['white', 'سفید مینیمال', 'سفید و آبی؛ ساده و تمیز', ['#ffffff', '#f5f5f6', '#2f5bff'], '#2f5bff']];
+const LAYOUT_LIST = [['suite', 'میز تدوین', 'طرح فعلی؛ مانیتور و تایم‌لاین'], ['reel', 'شوریل تمام‌صفحه', 'ویدیو یا کار منتخب کل صفحه را می‌گیرد'], ['film', 'نوار فیلم', 'کارها داخل یک نوار فیلم'], ['bento', 'گالری مجله‌ای', 'متن بزرگ و کاشی‌کاری کارهای منتخب'], ['phone', 'ریلز موبایل', 'گوشی با ریلز شما و کارت‌های شناور']];
 function paneLook() {
   const pagesCard = `<div class="card"><h2>بخش‌های سایت</h2><p class="mute">هر بخشی را که نمی‌خواهید فعلاً در سایت دیده شود، تیکش را بردارید. صفحه اول همیشه نمایش داده می‌شود.</p>${PAGES.map(([k, n]) => `<label class="check"><input type="checkbox" data-p="${pagePath(k)}" ${pageIsOn(k) ? 'checked' : ''}>${n}</label>`).join('')}</div>`;
   const presets = ['#ff3d2e', '#ff7a1a', '#f4c430', '#2ec5b6', '#4d8dff', '#ff6fa8', '#ffffff'];
   const a = safeColor(C.settings.accent);
-  return pagesCard + `<div class="card"><h2>رنگ اصلی سایت</h2><p class="mute">رنگ دکمه‌ها، نشانگر پخش و جزئیات.</p>
+  const th = C.settings.theme || 'dark', ly = C.settings.layout || 'suite';
+  const looksCard = `<div class="card"><h2>رنگ‌بندی سایت</h2><p class="mute">روی یکی بزنید، بعد «ذخیره و انتشار». رنگ اصلی هم با آن عوض می‌شود و بعد می‌توانید پایین‌تر عوضش کنید. چیدمان و محتوا تغییری نمی‌کند.</p>
+    <div class="looks">${THEME_LIST.map(([k, n, d, c]) => `<button type="button" class="look" data-act="theme" data-v="${k}" aria-pressed="${th === k}"><span class="sw">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>
+    <div class="card"><h2>طرح صفحه اول</h2><p class="mute">شکل بالای صفحه اول را انتخاب کنید. بقیه صفحه‌ها همان می‌مانند.</p>
+    <div class="looks">${LAYOUT_LIST.map(([k, n, d]) => `<button type="button" class="look" data-act="layout" data-v="${k}" aria-pressed="${ly === k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`;
+  return pagesCard + looksCard + `<div class="card"><h2>رنگ اصلی سایت</h2><p class="mute">رنگ دکمه‌ها، نشانگر پخش و جزئیات.</p>
     <div class="presets">${presets.map(c => `<button type="button" data-act="accent" data-c="${c}" style="background:${c}" aria-pressed="${a === c}" aria-label="${c}"></button>`).join('')}<input type="color" data-p="settings.accent" value="${a}" aria-label="رنگ دلخواه"></div></div>
     <div class="card"><label>زبان پیش‌فرض سایت<select data-p="settings.defaultLang"><option value="fa" ${C.settings.defaultLang !== 'en' ? 'selected' : ''}>فارسی</option><option value="en" ${C.settings.defaultLang === 'en' ? 'selected' : ''}>English</option></select></label><p class="hint">بازدیدکننده همیشه می‌تواند با دکمه بالای سایت زبان را عوض کند.</p></div>`;
 }
@@ -576,6 +583,8 @@ const ACTS = {
     if (!await ask('حذف', 'این مورد حذف شود؟')) return; arr.splice(i, 1); setDirty(true); render();
   },
   accent(b) { C.settings.accent = b.dataset.c; setDirty(true); render(); },
+  theme(b) { const x = THEME_LIST.find(z => z[0] === b.dataset.v); if (!x) return; C.settings.theme = x[0]; C.settings.accent = x[4]; setDirty(true); render(); },
+  layout(b) { if (!LAYOUT_LIST.some(z => z[0] === b.dataset.v)) return; C.settings.layout = b.dataset.v; setDirty(true); render(); },
   dl() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' })); a.download = `backup-${new Date().toLocaleDateString('en-CA')}.json`; document.body.append(a); a.click(); a.remove(); },
   async copy() { try { await navigator.clipboard.writeText(JSON.stringify(C, null, 2)); toast('محتوا کپی شد. آن را در یک فایل متنی نگه دارید.'); } catch { toast('کپی انجام نشد.', true); } },
   async clean(b) {
