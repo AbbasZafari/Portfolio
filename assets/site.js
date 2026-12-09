@@ -366,6 +366,7 @@ const tcTick = () => { const s = (performance.now() - T0) / 1000, p = n => Strin
   for (const k of ['works', 'categories', 'services', 'packages', 'faq', 'testimonials', 'clients', 'stats', 'process']) C[k] ||= [];
   C.hero ||= {}; C.about ||= {}; C.social ||= {};
   let saved = null; try { saved = localStorage.getItem('pf-lang'); } catch {}
+  const qLang = new URLSearchParams(location.search).get('lang'); if (qLang === 'en' || qLang === 'fa') { saved = qLang; try { localStorage.setItem('pf-lang', qLang); } catch {} }
   lang = saved === 'en' || saved === 'fa' ? saved : (C.settings.defaultLang === 'en' ? 'en' : 'fa');
   chrome(); route();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tcTick);
