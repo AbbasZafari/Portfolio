@@ -1,0 +1,373 @@
+{
+const { esc, safeUrl, safeColor, ratioOf, t, poster, embedOf } = PF;
+const $ = s => document.querySelector(s);
+const UI = {
+  fa: { home: 'خانه', work: 'نمونه‌کارها', services: 'خدمات', about: 'درباره من', contact: 'تماس', seeWork: 'دیدن نمونه‌کارها', back: 'همه نمونه‌کارها', brief: 'بریف و چالش', did: 'کاری که کردم', outcome: 'نتیجه', details: 'مشخصات پروژه', cat: 'دسته', year: 'سال', share: 'کپی لینک این پروژه', copied: 'لینک کپی شد', copyFail: 'کپی نشد؛ لینک را از نوار آدرس بردارید', gallery: 'تصاویر بیشتر', prevP: 'پروژه قبلی', nextP: 'پروژه بعدی', similar: 'یک پروژه مثل این می‌خواهید؟', showreel: 'شوریل', quick: 'تماس سریع', notFound: 'این پروژه پیدا نشد.', workLead: 'کارها را بر اساس نوع ببینید؛ روی هر کار بزنید تا بزرگ شود یا پخش شود.', order: 'سفارش پروژه', reel: 'پخش شوریل', featured: 'کارهای منتخب', all: 'همه', items: 'نمونه', allWork: 'همه نمونه‌کارها', byCat: 'نمونه‌کارها به تفکیک', svcTitle: 'خدمات', svcLead: 'از ایده تا خروجی آماده انتشار، کنار شما هستم.', pk: 'پکیج‌ها', proc: 'مراحل کار', faq: 'سؤالات پرتکرار', tools: 'ابزارها', skills: 'مهارت‌ها', said: 'نظر مشتری‌ها', clients: 'همکاری با', ctaT: 'پروژه بعدی‌تان را با هم تدوین کنیم؟', ctaB: 'شروع گفت‌وگو', cTitle: 'بیایید حرف بزنیم', cText: 'درباره پروژه‌تان بنویسید؛ معمولاً همان روز جواب می‌دهم.', name: 'نام شما', reply: 'ایمیل یا شماره تماس', type: 'نوع پروژه', other: 'سایر', message: 'توضیح پروژه', send: 'ارسال پیام', sending: 'در حال ارسال…', sent: 'پیام شما رسید. به‌زودی جواب می‌دهم.', fail: 'ارسال نشد. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', noForm: 'فرم تماس هنوز فعال نشده است. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', need: 'لطفاً نام، راه ارتباطی و توضیح را بنویسید.', open: 'مشاهده در صفحه اصلی', none: 'هنوز نمونه‌کاری در این دسته نیست.', rights: 'همه حقوق محفوظ است.', direct: 'راه‌های ارتباطی', clips: 'کلیپ', sample: 'محتوای این سایت نمونه است و از پنل مدیریت عوض می‌شود.', before: 'قبل', after: 'بعد', ba: 'قبل / بعد', prev: 'قبلی', next: 'بعدی', playPause: 'پخش / توقف', program: 'مانیتور' },
+  en: { home: 'Home', work: 'Work', services: 'Services', about: 'About', contact: 'Contact', seeWork: 'See my work', back: 'All work', brief: 'Brief & challenge', did: 'What I did', outcome: 'Result', details: 'Project details', cat: 'Category', year: 'Year', share: 'Copy link to this project', copied: 'Link copied', copyFail: 'Could not copy; use the address bar', gallery: 'More images', prevP: 'Previous project', nextP: 'Next project', similar: 'Want a project like this?', showreel: 'Showreel', quick: 'Quick contact', notFound: 'Project not found.', workLead: 'Browse by type; tap any piece to open or play it.', order: 'Start a project', reel: 'Play showreel', featured: 'Selected work', all: 'All', items: 'pieces', allWork: 'All work', byCat: 'Work by category', svcTitle: 'Services', svcLead: 'From idea to a ready-to-post export, I have you covered.', pk: 'Packages', proc: 'How I work', faq: 'FAQ', tools: 'Tools', skills: 'Skills', said: 'What clients say', clients: 'Worked with', ctaT: 'Shall we cut your next project together?', ctaB: 'Get in touch', cTitle: "Let's talk", cText: 'Tell me about your project; I usually reply the same day.', name: 'Your name', reply: 'Email or phone', type: 'Project type', other: 'Other', message: 'About the project', send: 'Send message', sending: 'Sending…', sent: 'Message received. I will reply soon.', fail: 'Could not send. Please use the contact links beside the form.', noForm: 'The contact form is not set up yet. Please use the contact links beside the form.', need: 'Please fill in your name, a way to reply and the message.', open: 'View original', none: 'No work in this category yet.', rights: 'All rights reserved.', direct: 'Direct contact', clips: 'clips', sample: 'This site shows sample content, editable from the admin panel.', before: 'Before', after: 'After', ba: 'Before / after', prev: 'Previous', next: 'Next', playPause: 'Play / pause', program: 'Program' }
+};
+const sv = b => `<svg viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
+const st = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+  instagram: `<rect x="3" y="3" width="18" height="18" rx="5" ${st}/><circle cx="12" cy="12" r="4" ${st}/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>`,
+  youtube: `<rect x="2" y="5" width="20" height="14" rx="4" ${st}/><path d="M10 9l5 3-5 3z" fill="currentColor"/>`,
+  tiktok: `<path d="M14 3v11a4 4 0 1 1-4-4M14 3c.5 3 2.5 5 6 5" ${st}/>`,
+  telegram: `<path d="M3 11.5l17-7-3 16-5.5-4.5-3 3 .5-5L17 7l-9.5 6.5z" ${st}/>`,
+  whatsapp: `<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" ${st}/><path d="M9 9c0 3 3 6 6 6" ${st}/>`,
+  aparat: `<circle cx="12" cy="12" r="9" ${st}/><circle cx="12" cy="7.5" r="1.6" fill="currentColor"/><circle cx="12" cy="16.5" r="1.6" fill="currentColor"/><circle cx="7.5" cy="12" r="1.6" fill="currentColor"/><circle cx="16.5" cy="12" r="1.6" fill="currentColor"/>`,
+  behance: `<path d="M3 6h5a3 3 0 0 1 0 6H3zM3 12h6a3 3 0 0 1 0 6H3zM14 14h7a3.5 3.5 0 1 0-1 3M15 7h5" ${st}/>`,
+  linkedin: `<rect x="3" y="3" width="18" height="18" rx="3" ${st}/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" ${st}/>`,
+  email: `<rect x="3" y="5" width="18" height="14" rx="2" ${st}/><path d="M3 7l9 6 9-6" ${st}/>`,
+  phone: `<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A16 16 0 0 1 3 6a3 3 0 0 1 3-3z" ${st}/>`,
+  chat: `<path d="M4 5h16v11H9l-5 4z" ${st}/>`,
+  prev: '<path d="M6 5v14M19 5l-10 7 10 7z" fill="currentColor"/>', next: '<path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/>',
+  play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/>'
+};
+const SOC = { instagram: ['Instagram', 'اینستاگرام'], youtube: ['YouTube', 'یوتیوب'], tiktok: ['TikTok', 'تیک‌تاک'], telegram: ['Telegram', 'تلگرام'], whatsapp: ['WhatsApp', 'واتساپ'], aparat: ['Aparat', 'آپارات'], behance: ['Behance', 'بیهنس'], linkedin: ['LinkedIn', 'لینکدین'], email: ['Email', 'ایمیل'], phone: ['Phone', 'تلفن'] };
+
+let C = null, lang = 'fa', raf = 0, cur = 0, filter = 'all', playing = true;
+const L = k => UI[lang][k];
+const catOf = id => C.categories.find(c => c.id === id) || { name: { fa: '', en: '' }, ratio: '16:9', color: '#888', look: 'plain' };
+const imgOf = (w, ratio) => safeUrl(w.image) || poster(w, catOf(w.cat), lang, ratio);
+const num = n => lang === 'fa' ? Number(n).toLocaleString('fa-IR', { useGrouping: false }) : String(n);
+const featured = () => {
+  const f = C.works.filter(w => w.featured).slice(0, 8), list = f.length ? f : C.works.slice(0, 6);
+  const rv = safeUrl(C.hero?.reelVideo);
+  return rv ? [{ id: '__reel', cat: '', type: 'video', video: rv, image: '', title: { fa: UI.fa.showreel, en: UI.en.showreel } }, ...list] : list;
+};
+const icon = k => sv(ICONS[k]);
+
+function socialLinks() {
+  const s = C.social || {}, out = [];
+  for (const k of Object.keys(SOC)) {
+    let v = String(s[k] || '').trim(); if (!v) continue;
+    let href = '', shown = v;
+    if (k === 'email') { if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v)) continue; href = 'mailto:' + v; }
+    else if (k === 'phone') { const d = v.replace(/[^\d+]/g, ''); if (d.length < 6) continue; href = 'tel:' + d; }
+    else if (k === 'whatsapp' && !/^https:/.test(v)) { const d = v.replace(/\D/g, ''); if (d.length < 6) continue; href = 'https://wa.me/' + d; }
+    else { href = safeUrl(v); if (!href) continue; shown = href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''); }
+    out.push({ k, href, shown });
+  }
+  return out;
+}
+
+function chrome() {
+  const H = document.documentElement;
+  H.lang = lang; H.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  H.style.setProperty('--acc', safeColor(C.settings.accent));
+  const name = t(C.settings.siteName, lang), role = t(C.settings.role, lang);
+  document.title = `${name} | ${role}`;
+  $('#brand').textContent = name;
+  $('#ava').innerHTML = avaHTML(); $('#f-ava').innerHTML = avaHTML();
+  $('#lang').textContent = lang === 'fa' ? 'EN' : 'فا';
+  for (const a of document.querySelectorAll('#nav a')) a.textContent = L(a.dataset.i);
+  $('#f-name').textContent = name; $('#f-role').textContent = role;
+  $('#f-copy').textContent = `© ${num(new Date().getFullYear())} ${name}. ${L('rights')}`;
+  $('#f-social').innerHTML = socialLinks().map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(SOC[l.k][0])}">${icon(l.k)}</a>`).join('');
+  const q = socialLinks().filter(l => l.k === 'telegram' || l.k === 'whatsapp');
+  $('#quick').innerHTML = q.map(l => `<a class="qk qk-${l.k}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(SOC[l.k][lang === 'fa' ? 1 : 0])}" title="${esc(SOC[l.k][lang === 'fa' ? 1 : 0])}">${icon(l.k)}</a>`).join('') + `<a class="fab" id="fab" href="#contact">${icon('chat')}<span>${L('order')}</span></a>`;
+}
+
+/* ---------- cards, one look per category ---------- */
+function card(w) {
+  const c = catOf(w.cat), look = c.look || 'plain', title = esc(t(w.title, lang)), desc = esc(t(w.desc, lang)), res = esc(t(w.result, lang));
+  const img = esc(imgOf(w, look === 'phone' ? '9:16' : look === 'grid' ? '4:5' : look === 'feed' ? '16:9' : c.ratio));
+  const ba = safeUrl(w.before) ? `<span class="ba">${L('ba')}</span>` : '';
+  const attrs = `type="button" data-w="${esc(w.id)}" ${safeUrl(w.video) ? `data-v="${esc(safeUrl(w.video))}"` : ''} style="--c:${safeColor(c.color)}" aria-label="${title}"`;
+  if (look === 'phone') return `<button class="w phone" ${attrs}><div class="m"><img loading="lazy" src="${img}" alt=""><div class="ui"><i></i><i></i><i></i></div><div class="cap"><b>${title}</b><small>${res || desc}</small></div>${ba}</div></button>`;
+  if (look === 'feed') return `<button class="w feed" ${attrs}><div class="m"><img loading="lazy" src="${img}" alt="">${ba}</div><div class="meta"><span class="av">${avaHTML()}</span><div><h3>${title}</h3><p class="ch">${res ? `<span class="res">${res}</span>` : esc(t(c.name, lang))}</p></div></div></button>`;
+  if (look === 'grid') return `<button class="w tile" ${attrs}><div class="m"><img loading="lazy" src="${img}" alt="">${ba}<div class="ov"><b>${title}</b><p class="small">${res || desc}</p></div></div></button>`;
+  return `<button class="w plain" ${attrs}><div class="m" style="aspect-ratio:${ratioOf(c.ratio)}"><img loading="lazy" src="${img}" alt="">${w.type === 'video' ? '<span class="vid"></span>' : ''}${ba}</div><div class="t"><h3>${title}</h3><p>${desc}</p>${res ? `<p class="res">${res}</p>` : ''}</div></button>`;
+}
+
+/* ---------- views ---------- */
+const marker = (txt, color) => `<p class="marker" style="--c:${color || 'var(--acc)'}">${esc(txt)}</p>`;
+const ctaBand = () => `<section class="band cta"><div class="wrap"><h2 class="d">${L('ctaT')}</h2><a class="btn" href="#contact">${L('ctaB')}</a></div></section>`;
+const avaHTML = () => { const a = safeUrl(C.settings.avatar); return a ? `<img src="${esc(a)}" alt="">` : esc(t(C.settings.siteName, lang).slice(0, 1)); };
+const pageHead = (bg, title, lead, extra = '') => `<header class="pg-h" data-bg="${esc(bg)}">${marker(title)}<h1 class="d">${esc(title)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${extra}</header>`;
+function wave(seed) {
+  let s = seed || 7, d = '';
+  for (let i = 0; i < 120; i++) { s = s * 16807 % 2147483647; const h = 10 + (s / 2147483647) * 80 * (0.6 + 0.4 * Math.sin(i / 6)); d += `M${i * 5 + 2} ${(50 - h / 2).toFixed(1)}v${h.toFixed(1)}`; }
+  return `<svg class="wave" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="var(--acc)" stroke-opacity=".7" stroke-width="2.2"/></svg>`;
+}
+function viewHome() {
+  const S = C.settings, list = featured(), reel = safeUrl(C.hero.reelVideo) || safeUrl(C.hero.reelLink);
+  const avail = `<span class="avail ${S.available ? '' : 'off'}"><i></i>${esc(t(S.availableText, lang) || '')}</span>`;
+  const facts = (C.stats || []).filter(x => x.value).slice(0, 4);
+  return `<section class="band"><div class="wrap">
+    <div class="hero-top"><span class="role">${esc(t(S.role, lang))}</span>${t(S.availableText, lang) ? avail : ''}</div>
+    <h1 class="d hero-t">${esc(t(C.hero.title, lang))}</h1>
+    <div class="hero-grid">
+      <div class="side"><p class="lead">${esc(t(C.hero.text, lang))}</p>
+        <div class="row">${reel ? `<button class="btn pri" type="button" id="reel">${icon('play')}${L('reel')}</button><a class="btn sec" href="#work">${L('seeWork')}</a>` : `<a class="btn pri" href="#work">${L('seeWork')}</a><a class="btn sec" href="#contact">${L('order')}</a>`}</div>
+        ${facts.length ? `<div class="facts">${facts.map(f => `<div><b>${esc(f.value)}</b><span>${esc(t(f.label, lang))}</span></div>`).join('')}</div>` : ''}
+        ${S.demo ? `<p class="mute small" style="margin-top:22px">${L('sample')}</p>` : ''}
+      </div>
+      ${list.length ? `<div class="suite" id="suite">
+        <div class="suite-bar"><span><b>${L('program')}</b> · ${L('featured')}</span><span class="mono" id="mon-tc" dir="ltr">00:00:00:00</span></div>
+        <div class="mon" id="mon" role="button" tabindex="0" aria-label="${esc(L('featured'))}"><img class="bg" id="mon-bg" alt=""><img id="mon-img" alt=""><video id="mon-vid" muted playsinline loop preload="none" hidden></video><div class="safe"></div><span class="mon-tag" id="mon-tag"></span><span class="play" id="mon-play"></span><div class="mon-cap"><b id="mon-t"></b><span class="mono" dir="ltr">${num(list.length)} ${L('clips')}</span></div></div>
+        <div class="meters" aria-hidden="true"><i id="m1"></i><i id="m2"></i><b id="pk"></b></div>
+        <div class="trans"><button type="button" data-tr="prev" aria-label="${L('prev')}">${icon('prev')}</button><button type="button" data-tr="play" id="pp" aria-label="${L('playPause')}">${icon('pause')}</button><button type="button" data-tr="next" aria-label="${L('next')}">${icon('next')}</button></div>
+        <div class="tl" id="tl">
+          <span class="th">V2</span><div class="lane">${list.map(w => `<span class="txt" style="--c:${safeColor(catOf(w.cat).color)}"></span><span class="gap"></span>`).join('')}</div>
+          <span class="th">V1</span><div class="lane v1" id="v1">${list.map((w, i) => `<button type="button" data-i="${i}" style="--c:${safeColor(catOf(w.cat).color)}" aria-label="${esc(t(w.title, lang))}"><img src="${esc(imgOf(w, '16:9'))}" alt=""><span>${esc(t(w.title, lang))}</span></button>`).join('')}</div>
+          <span class="th">A1</span><div class="lane a1">${wave(list.length * 97)}</div>
+          <span class="ph" id="ph"></span>
+        </div>
+      </div>` : ''}
+    </div></div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+    ${marker(L('work'))}<div class="sec-h"><h2 class="d">${L('byCat')}</h2><a class="btn sec" href="#work">${L('allWork')}</a></div>
+    <div class="tracks">${C.categories.map(c => { const ws = C.works.filter(w => w.cat === c.id); const r = c.look === 'phone' ? '9:16' : c.look === 'grid' ? '4:5' : c.ratio; return `<a class="track" href="#work" data-cat="${esc(c.id)}" style="--c:${safeColor(c.color)}"><span class="track-n"><b>${esc(t(c.name, lang))}</b><small>${num(ws.length)} ${L('items')}</small></span><span class="strip">${ws.slice(0, 8).map(w => `<img loading="lazy" style="aspect-ratio:${ratioOf(r)}" src="${esc(imgOf(w, r))}" alt="">`).join('')}</span></a>`; }).join('')}</div>
+  </div></section>
+  ${quotesBlock()}${ctaBand()}`;
+}
+function quotesBlock() {
+  const q = (C.testimonials || []).filter(x => t(x.text, lang)), cl = (C.clients || []).filter(x => x.name || x.logo);
+  if (!q.length && !cl.length) return '';
+  return `<section class="band" style="padding-top:0"><div class="wrap stack">
+    ${q.length ? `<div>${marker(L('said'))}<div class="quotes">${q.map(x => `<figure><blockquote>${esc(t(x.text, lang))}</blockquote><figcaption><b>${esc(x.name || '')}</b>${esc(t(x.role, lang))}</figcaption></figure>`).join('')}</div></div>` : ''}
+    ${cl.length ? `<div>${marker(L('clients'))}<div class="clients">${cl.map(x => safeUrl(x.logo) ? `<img src="${esc(safeUrl(x.logo))}" alt="${esc(x.name || '')}">` : `<span>${esc(x.name)}</span>`).join('')}</div></div>` : ''}
+  </div></section>`;
+}
+
+function viewWork() {
+  const counts = id => C.works.filter(w => id === 'all' || w.cat === id).length;
+  const chips = [{ id: 'all', name: { fa: L('all'), en: L('all') }, color: '' }, ...C.categories];
+  const list = C.works.filter(w => filter === 'all' || w.cat === filter);
+  const look = filter === 'all' ? '' : (catOf(filter).look || 'plain');
+  return `<section class="band"><div class="wrap">
+    ${pageHead('WORK', L('work'), L('workLead'))}
+    <div class="filters" role="group">${chips.map(c => `<button class="chip" type="button" data-f="${esc(c.id)}" aria-pressed="${filter === c.id}" style="--c:${c.color ? safeColor(c.color) : 'var(--ink)'}"><i></i>${esc(t(c.name, lang))}<small>${num(counts(c.id))}</small></button>`).join('')}</div>
+    ${list.length ? `<div class="${look ? 'g-' + look : 'grid'}">${list.map(card).join('')}</div>` : `<p class="empty">${L('none')}</p>`}
+  </div></section>${ctaBand()}`;
+}
+
+function viewServices() {
+  const pk = C.packages || [], fq = (C.faq || []).filter(x => t(x.q, lang));
+  return `<section class="band"><div class="wrap stack">
+    <div>${pageHead('SERVICES', L('svcTitle'), L('svcLead'))}
+    <div class="svc">${C.services.map((s, i) => `<article><span class="n">${num(i + 1)}</span><h3>${esc(t(s.title, lang))}</h3><p>${esc(t(s.text, lang))}</p></article>`).join('')}</div></div>
+    ${pk.length ? `<div>${marker(L('pk'))}<h2 class="d" style="margin-bottom:24px">${L('pk')}</h2><div class="pk">${pk.map(p => `<article class="${p.featured ? 'hot' : ''}"><h3>${esc(t(p.title, lang))}</h3><p class="price">${esc(t(p.price, lang))}</p><ul>${t(p.items, lang).split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn ${p.featured ? 'pri' : 'sec'}" href="#contact">${L('order')}</a></article>`).join('')}</div></div>` : ''}
+    ${C.process?.length ? `<div class="proc"><h2 class="d">${L('proc')}</h2><ol>${C.process.map((p, i) => `<li><small dir="ltr">00:0${i}:00:00</small>${esc(t(p, lang))}</li>`).join('')}</ol></div>` : ''}
+    ${fq.length ? `<div>${marker(L('faq'))}<h2 class="d" style="margin-bottom:24px">${L('faq')}</h2><div class="faq">${fq.map(x => `<details><summary>${esc(t(x.q, lang))}</summary><p>${esc(t(x.a, lang))}</p></details>`).join('')}</div></div>` : ''}
+  </div></section>${ctaBand()}`;
+}
+
+function viewAbout() {
+  const A = C.about, name = t(C.settings.siteName, lang), facts = (C.stats || []).filter(x => x.value);
+  const photo = safeUrl(A.photo) || safeUrl(C.settings.avatar) || poster({ id: 'me', title: { fa: name, en: name } }, { ratio: '4:5', color: safeColor(C.settings.accent) }, lang, '4:5');
+  return `<section class="band"><div class="wrap about">
+    <div class="ph-img"><img src="${esc(photo)}" alt="${esc(name)}"></div>
+    <div><header class="pg-h" style="border:0;margin:0;padding-top:0">${marker(L('about'))}<h1 class="d">${esc(name)}</h1></header><p style="color:var(--acc);font-weight:800;margin-top:6px">${esc(t(C.settings.role, lang))}</p>
+      <p class="bio">${esc(t(A.text, lang))}</p>
+      ${facts.length ? `<div class="facts" style="margin:0 0 28px">${facts.map(f => `<div><b>${esc(f.value)}</b><span>${esc(t(f.label, lang))}</span></div>`).join('')}</div>` : ''}
+      ${A.tools?.length ? `<h3>${L('tools')}</h3><div class="tools" dir="ltr">${A.tools.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      ${A.skills?.length ? `<h3>${L('skills')}</h3><ul class="skills">${A.skills.map(x => `<li>${esc(t(x, lang))}</li>`).join('')}</ul>` : ''}
+    </div></div></section>${quotesBlock()}${ctaBand()}`;
+}
+
+function viewContact() {
+  const links = socialLinks(), S = C.settings;
+  return `<section class="band"><div class="wrap">
+    ${pageHead('CONTACT', L('cTitle'), L('cText'), t(S.availableText, lang) ? `<div class="row"><span class="avail ${S.available ? '' : 'off'}"><i></i>${esc(t(S.availableText, lang))}</span></div>` : '')}
+    <div class="contact">
+      <form class="form" id="cf" novalidate>
+        <label>${L('name')}<input id="cf-name" name="name" autocomplete="name" maxlength="80" required></label>
+        <label>${L('reply')}<input id="cf-reply" name="reply" dir="ltr" maxlength="120" required></label>
+        <label>${L('type')}<select id="cf-type" name="type">${C.categories.map(c => `<option>${esc(t(c.name, lang))}</option>`).join('')}<option>${L('other')}</option></select></label>
+        <label>${L('message')}<textarea id="cf-msg" name="message" maxlength="3000" required></textarea></label>
+        <input class="hp" type="checkbox" name="botcheck" id="cf-bot" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="cf-out" role="status"></div>
+        <button class="btn pri" type="submit" id="cf-send">${L('send')}</button>
+      </form>
+      <div><h3 style="margin-bottom:12px">${L('direct')}</h3><div class="links">${links.map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${icon(l.k)}${SOC[l.k][lang === 'fa' ? 1 : 0]}<span>${esc(l.shown)}</span></a>`).join('')}</div></div>
+    </div></div></section>`;
+}
+
+/* ---------- one page per project ---------- */
+function workMedia(w, c) {
+  const title = t(w.title, lang), before = safeUrl(w.before), look = c.look || 'plain';
+  let m = w.type === 'video' ? mediaFor(safeUrl(w.video), w.link, safeUrl(w.image), title).replace(' autoplay', '') : '';
+  if (!m && before) m = `<div class="cmp" id="cmp"><img src="${esc(before)}" alt="${esc(L('before'))}"><div class="af"><img src="${esc(imgOf(w, c.ratio))}" alt="${esc(L('after'))}"></div><span class="line"></span><span class="lb1">${L('before')}</span><span class="lb2">${L('after')}</span><input type="range" min="0" max="100" value="50" aria-label="${esc(L('ba'))}"></div>`;
+  if (!m) m = `<img src="${esc(imgOf(w, look === 'phone' ? '9:16' : c.ratio))}" alt="${esc(title)}">`;
+  return `<div class="case-media ${look === 'phone' ? 'is-phone' : ''}">${m}</div>`;
+}
+function viewProject(id) {
+  const i = C.works.findIndex(x => x.id === id);
+  if (i < 0) return `<section class="band"><div class="wrap"><p class="empty">${L('notFound')}</p><p style="margin-top:16px"><a class="btn sec" href="#work">${L('back')}</a></p></div></section>`;
+  const w = C.works[i], c = catOf(w.cat), title = t(w.title, lang), res = t(w.result, lang), link = safeUrl(w.link);
+  const prev = C.works[(i - 1 + C.works.length) % C.works.length], next = C.works[(i + 1) % C.works.length];
+  const block = (k, txt) => txt ? `<div class="case-sec"><h2 class="d">${L(k)}</h2><p>${esc(txt)}</p></div>` : '';
+  const gal = (w.gallery || []).map(safeUrl).filter(Boolean);
+  const nav = x => `<a class="case-nav" href="#p-${esc(x.id)}"><img src="${esc(imgOf(x, '16:9'))}" alt=""><span><small>${x === prev ? L('prevP') : L('nextP')}</small><b>${esc(t(x.title, lang))}</b></span></a>`;
+  return `<section class="band"><div class="wrap">
+    <a class="back" href="#work">${lang === 'fa' ? '→' : '←'} ${L('back')}</a>
+    <header class="pg-h case-h" data-bg="CASE ${String(i + 1).padStart(2, '0')}">${marker(t(c.name, lang), safeColor(c.color))}<h1 class="d">${esc(title)}</h1>${t(w.desc, lang) ? `<p class="lead">${esc(t(w.desc, lang))}</p>` : ''}</header>
+    ${workMedia(w, c)}
+    <div class="case-grid">
+      <div class="case-body">${block('brief', t(w.brief, lang))}${block('did', t(w.did, lang))}${res ? `<div class="case-sec"><h2 class="d">${L('outcome')}</h2><p class="case-res">${esc(res)}</p></div>` : ''}
+        ${gal.length ? `<div class="case-sec"><h2 class="d">${L('gallery')}</h2><div class="case-gal">${gal.map(g => `<button type="button" class="gal" data-img="${esc(g)}"><img loading="lazy" src="${esc(g)}" alt=""></button>`).join('')}</div></div>` : ''}
+      </div>
+      <aside class="case-side"><h3>${L('details')}</h3>
+        <dl><dt>${L('cat')}</dt><dd><i style="background:${safeColor(c.color)}"></i>${esc(t(c.name, lang))}</dd>${w.date ? `<dt>${L('year')}</dt><dd>${esc(w.date)}</dd>` : ''}${res ? `<dt>${L('outcome')}</dt><dd class="res">${esc(res)}</dd>` : ''}</dl>
+        ${link ? `<a class="btn sec" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${L('open')}</a>` : ''}
+        <button class="btn sec" type="button" id="share">${L('share')}</button>
+        <a class="btn pri" href="#contact">${L('similar')}</a>
+      </aside>
+    </div>
+    ${C.works.length > 1 ? `<div class="case-navs">${nav(prev)}${next !== prev ? nav(next) : ''}</div>` : ''}
+  </div></section>${ctaBand()}`;
+}
+
+/* ---------- the monitor + timeline ---------- */
+function startSuite() {
+  const list = featured(); if (!list.length || !$('#mon')) return;
+  const n = list.length, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  playing = !reduce;
+  let DUR = 4500, t0 = performance.now(), paused = 0, lastM = 0, peak = 0, peakT = 0, lvl = 0;
+  // Premiere-like levels: mostly green, sometimes yellow, rare red peaks, with a peak-hold line.
+  const meter = () => {
+    const target = playing ? 45 + Math.random() * 30 + (Math.random() < .12 ? 18 : 0) : 0;
+    lvl += (target - lvl) * (target > lvl ? .7 : .35);
+    const a = Math.min(99, lvl), b = Math.min(99, lvl * (.9 + Math.random() * .12));
+    $('#m1').style.setProperty('--off', (100 - a) + '%'); $('#m2').style.setProperty('--off', (100 - b) + '%');
+    const top = Math.max(a, b), now = performance.now();
+    if (top >= peak || now - peakT > 1200) { peak = top; peakT = now; }
+    $('#pk').style.setProperty('--pk', peak + '%');
+  };
+  const show = i => {
+    cur = (i + n) % n; const w = list[cur], c = catOf(w.cat), src = imgOf(w, '16:9');
+    const vid = safeUrl(w.video), mv = $('#mon-vid');
+    $('#mon-img').src = src; $('#mon-bg').src = src;
+    if (vid && !reduce) { if (mv.getAttribute('src') !== vid) mv.src = vid; mv.hidden = false; $('#mon-img').hidden = true; mv.play().catch(() => {}); DUR = 10000; }
+    else { mv.pause(); mv.hidden = true; $('#mon-img').hidden = false; DUR = 4500; }
+    $('#mon-tag').innerHTML = `<i style="background:${safeColor(c.color)}"></i>${esc(t(c.name, lang))}`; $('#mon-tag').hidden = !t(c.name, lang);
+    $('#mon-t').textContent = t(w.title, lang);
+    $('#mon-play').style.display = w.type === 'video' && !(vid && !reduce) ? '' : 'none';
+    document.querySelectorAll('#v1 button').forEach((b, j) => b.classList.toggle('on', j === cur));
+    t0 = performance.now(); paused = 0;
+  };
+  const setPP = () => { $('#pp').innerHTML = icon(playing ? 'pause' : 'play'); };
+  const tick = now => {
+    if (!$('#mon')) return;
+    const p = playing ? Math.min(1, (now - t0) / DUR) : paused;
+    const v1 = $('#v1'), seg = v1.children[cur];
+    if (seg) $('#ph').style.left = (v1.offsetLeft + seg.offsetLeft + seg.offsetWidth * p) + 'px';
+    const secs = cur * 4.5 + p * DUR / 1000, pad = x => String(Math.floor(x)).padStart(2, '0');
+    $('#mon-tc').textContent = `00:00:${pad(secs)}:${pad((secs % 1) * 25)}`;
+    if (now - lastM > 90) { lastM = now; meter(); }
+    if (playing && p >= 1) show(cur + 1);
+    raf = requestAnimationFrame(tick);
+  };
+  $('#v1').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  $('#suite').addEventListener('click', e => {
+    const b = e.target.closest('[data-tr]'); if (!b) return;
+    if (b.dataset.tr === 'prev') show(cur - 1);
+    else if (b.dataset.tr === 'next') show(cur + 1);
+    else { if (playing) paused = Math.min(1, (performance.now() - t0) / DUR); else t0 = performance.now() - paused * DUR; playing = !playing; setPP(); const mv = $('#mon-vid'); if (!mv.hidden) playing ? mv.play().catch(() => {}) : mv.pause(); }
+  });
+  const open = () => list[cur].id === '__reel' ? openReel() : (location.hash = 'p-' + list[cur].id);
+  $('#mon').addEventListener('click', open);
+  $('#mon').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  show(0); setPP(); raf = requestAnimationFrame(tick);
+}
+
+/* ---------- contact form ---------- */
+async function sendForm(e) {
+  e.preventDefault();
+  const out = $('#cf-out'), btn = $('#cf-send'), v = id => $(id).value.trim();
+  const msg = (cls, txt) => { out.className = 'msg ' + cls; out.textContent = txt; };
+  if ($('#cf-bot').checked) return;
+  if (!v('#cf-name') || !v('#cf-reply') || !v('#cf-msg')) return msg('err', L('need'));
+  const key = String(C.settings.formKey || '').trim();
+  if (!/^[\w-]{20,60}$/.test(key)) return msg('err', L('noForm'));
+  btn.disabled = true; btn.textContent = L('sending');
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: key, subject: 'Portfolio: ' + v('#cf-type'), from_name: v('#cf-name'), name: v('#cf-name'), contact: v('#cf-reply'), project: v('#cf-type'), message: v('#cf-msg'), botcheck: false }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.success) { msg('ok', L('sent')); $('#cf').reset(); } else msg('err', L('fail'));
+  } catch { msg('err', L('fail')); }
+  btn.disabled = false; btn.textContent = L('send');
+}
+
+/* ---------- lightbox ---------- */
+function mediaFor(vid, link, img, title) {
+  const emb = embedOf(link);
+  if (vid) return `<video controls playsinline autoplay preload="metadata" ${img ? `poster="${esc(img)}"` : ''} src="${esc(vid)}"></video>`;
+  if (emb) return `<iframe src="${esc(emb)}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  return '';
+}
+function showLb(media, meta) {
+  $('#lb-media').innerHTML = media; $('#lb-meta').innerHTML = meta;
+  const d = $('#lb'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function openWork(id) {
+  const w = C.works.find(x => x.id === id); if (!w) return;
+  const c = catOf(w.cat), title = t(w.title, lang), link = safeUrl(w.link), before = safeUrl(w.before), res = t(w.result, lang);
+  let media = w.type === 'video' ? mediaFor(safeUrl(w.video), w.link, safeUrl(w.image), title) : '';
+  if (!media && before) media = `<div class="cmp" id="cmp"><img src="${esc(before)}" alt="${esc(L('before'))}"><div class="af"><img src="${esc(imgOf(w, c.ratio))}" alt="${esc(L('after'))}"></div><span class="line"></span><span class="lb1">${L('before')}</span><span class="lb2">${L('after')}</span><input type="range" min="0" max="100" value="50" aria-label="${esc(L('ba'))}"></div>`;
+  if (!media) media = `<img src="${esc(imgOf(w, c.ratio))}" alt="${esc(title)}">`;
+  showLb(media, `<span class="mute small">${esc(t(c.name, lang))}${w.date ? ' · ' + esc(w.date) : ''}</span><h2 class="d" style="font-size:clamp(30px,4vw,48px)">${esc(title)}</h2>${res ? `<p class="res">${esc(res)}</p>` : ''}<p class="mute">${esc(t(w.desc, lang))}</p>${link ? `<div><a class="btn sec" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${L('open')}</a></div>` : ''}`);
+  const cmp = $('#cmp'); if (cmp) cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%'));
+}
+function openReel() {
+  const vid = safeUrl(C.hero.reelVideo), link = safeUrl(C.hero.reelLink);
+  const media = mediaFor(vid, link, '', L('reel'));
+  showLb(media || `<p class="mute" style="padding:40px">${esc(link)}</p>`, `<h2 class="d" style="font-size:36px">${L('reel')}</h2>${link ? `<div><a class="btn sec" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${L('open')}</a></div>` : ''}`);
+}
+function closeLb() { const d = $('#lb'); $('#lb-media').innerHTML = ''; if (d.close) d.close(); else d.removeAttribute('open'); }
+
+/* ---------- routing + wiring ---------- */
+const fabSeen = new Set();
+const fabIO = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? fabSeen.add(e.target) : fabSeen.delete(e.target); $('#quick').classList.toggle('dim', fabSeen.size > 0); });
+const VIEWS = { home: viewHome, work: viewWork, services: viewServices, about: viewAbout, contact: viewContact };
+function route() {
+  cancelAnimationFrame(raf);
+  const h = location.hash.slice(1), proj = /^p-[\w-]+$/.test(h) ? h.slice(2) : '', v = proj ? 'work' : VIEWS[h] ? h : 'home';
+  $('#app').innerHTML = proj ? viewProject(proj) : VIEWS[v]();
+  if (proj) { const w = C.works.find(x => x.id === proj); if (w) document.title = `${t(w.title, lang)} | ${t(C.settings.siteName, lang)}`; const cmp = $('#cmp'); if (cmp) cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%')); }
+  else document.title = `${t(C.settings.siteName, lang)} | ${t(C.settings.role, lang)}`;
+  for (const a of document.querySelectorAll('#nav a')) { if (a.dataset.i === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (v === 'home') startSuite();
+  fabIO.disconnect(); fabSeen.clear(); document.querySelectorAll('.cta .btn, .side .row, .case-side, .form .btn').forEach(el => fabIO.observe(el));
+  if (v === 'contact') $('#cf').addEventListener('submit', sendForm);
+}
+$('#app').addEventListener('click', e => {
+  if (e.target.closest('#reel')) return openReel();
+  const w = e.target.closest('.w'); if (w) { location.hash = 'p-' + w.dataset.w; return; }
+  const g = e.target.closest('.gal'); if (g) return showLb(`<img src="${esc(g.dataset.img)}" alt="">`, '');
+  const sh = e.target.closest('#share'); if (sh) { const done = ok => { sh.textContent = L(ok ? 'copied' : 'copyFail'); setTimeout(() => sh.textContent = L('share'), 2500); }; try { navigator.clipboard.writeText(location.href).then(() => done(1), () => done(0)); } catch { done(0); } return; }
+  const chip = e.target.closest('.chip'); if (chip) { filter = chip.dataset.f; route(); return; }
+  const tr = e.target.closest('.track'); if (tr) filter = tr.dataset.cat;
+});
+// Hover preview: play a muted loop of the real video while the pointer rests on a card.
+$('#app').addEventListener('pointerover', e => {
+  const w = e.target.closest('.w[data-v]'); if (!w || e.pointerType !== 'mouse' || w.querySelector('.hv')) return;
+  const v = document.createElement('video'); v.className = 'hv'; v.muted = true; v.loop = true; v.playsInline = true; v.src = w.dataset.v;
+  w.querySelector('.m').append(v); v.play().catch(() => v.remove());
+});
+$('#app').addEventListener('pointerout', e => {
+  const w = e.target.closest('.w[data-v]'); if (!w || w.contains(e.relatedTarget)) return;
+  w.querySelector('.hv')?.remove();
+});
+$('#nav').addEventListener('click', e => { if (e.target.closest('a[data-i=work]')) filter = 'all'; });
+$('#lb-x').addEventListener('click', closeLb);
+$('#lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
+$('#lb').addEventListener('close', () => { $('#lb-media').innerHTML = ''; });
+$('#lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('pf-lang', lang); } catch {} chrome(); route(); });
+window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+
+const T0 = performance.now();
+const tcTick = () => { const s = (performance.now() - T0) / 1000, p = n => String(Math.floor(n)).padStart(2, '0'); $('#tc').textContent = `${p(s / 3600)}:${p(s / 60 % 60)}:${p(s % 60)}:${p((s % 1) * 25)}`; requestAnimationFrame(tcTick); };
+
+(async () => {
+  C = await PF.load('');
+  if (!C) { $('#app').innerHTML = '<section class="band"><p class="loading">content.json not found</p></section>'; return; }
+  for (const k of ['works', 'categories', 'services', 'packages', 'faq', 'testimonials', 'clients', 'stats', 'process']) C[k] ||= [];
+  C.hero ||= {}; C.about ||= {}; C.social ||= {};
+  let saved = null; try { saved = localStorage.getItem('pf-lang'); } catch {}
+  lang = saved === 'en' || saved === 'fa' ? saved : (C.settings.defaultLang === 'en' ? 'en' : 'fa');
+  chrome(); route();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tcTick);
+})();
+}

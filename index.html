@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"><script src="guard.js"></script>
+<title>پنل مدیریت سایت</title>
+<meta name="claude:search" content="A Persian no-code admin panel for a video editor's portfolio site. The owner adds, edits, reorders and deletes portfolio items, uploads images and videos, manages categories, texts, services, social links and colours, then saves. Dark editing-suite look with a side menu.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<section id="login" class="login" hidden>
+  <div class="login-box">
+    <div class="brand"><span class="rec"></span><b>پنل مدیریت سایت</b></div>
+    <p class="mute">برای تغییر سایت وارد شوید. همه‌چیز با منو و دکمه است و نیازی به کدنویسی نیست.</p>
+
+    <form id="gh-form" class="card" autocomplete="off">
+      <h2>ورود به سایت اصلی</h2>
+      <label>نام کاربری گیت‌هاب<input id="gh-owner" dir="ltr" required placeholder="username" autocapitalize="off" spellcheck="false"></label>
+      <label>نام مخزن سایت<input id="gh-repo" dir="ltr" required placeholder="my-portfolio" autocapitalize="off" spellcheck="false"></label>
+      <label>کلید دسترسی (Fine-grained token، با github_pat_ شروع می‌شود)<input id="gh-token" type="password" dir="ltr" required autocomplete="off" spellcheck="false"></label>
+      <p class="hint">کلید فقط در همین برگه مرورگر نگه داشته می‌شود و با بستن برگه یا ۳۰ دقیقه بی‌کاری پاک می‌شود.</p>
+      <div id="gh-err" class="msg err" hidden></div>
+      <button class="btn pri" type="submit" id="gh-go">ورود</button>
+      <details class="help"><summary>کلید دسترسی را از کجا بگیرم؟</summary>
+        <ol>
+          <li>در گیت‌هاب به Settings › Developer settings › Personal access tokens › Fine-grained tokens بروید و Generate new token را بزنید.</li>
+          <li>در Repository access فقط مخزن سایت را انتخاب کنید (Only select repositories).</li>
+          <li>در Permissions، گزینه Contents را روی Read and write بگذارید. به چیز دیگری نیاز نیست.</li>
+          <li>برای امنیت، تاریخ انقضا را ۹۰ روز بگذارید و کلید را جایی امن (مثل مدیر رمز عبور) نگه دارید.</li>
+        </ol>
+      </details>
+    </form>
+
+    <div class="card">
+      <h2>حالت آزمایشی</h2>
+      <p class="mute">بدون ورود، پنل را امتحان کنید. تغییرات فقط در همین مرورگر ذخیره می‌شود و روی سایت اصلی اثری ندارد.</p>
+      <button class="btn sec" type="button" id="demo-go">ورود به حالت آزمایشی</button>
+    </div>
+  </div>
+</section>
+
+<section id="main" class="main" hidden>
+  <aside class="side">
+    <div class="brand"><span class="rec"></span><b>پنل مدیریت</b></div>
+    <nav id="tabs" class="tabs"></nav>
+    <div class="side-foot">
+      <span id="mode" class="mode"></span>
+      <button class="btn ghost" type="button" id="logout">خروج</button>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="bar">
+      <h1 id="tab-title"></h1>
+      <span id="dirty" class="dirty" hidden>تغییرات ذخیره‌نشده دارید</span>
+      <a class="btn sec" id="view-site" target="_blank" rel="noopener">مشاهده سایت</a>
+      <button class="btn pri" type="button" id="save">ذخیره و انتشار</button>
+    </header>
+    <div id="pane" class="pane"></div>
+  </div>
+</section>
+
+<dialog id="dlg" class="dlg"><div id="dlg-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="../assets/core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

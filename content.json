@@ -1,0 +1,529 @@
+{
+  "settings": {
+    "demo": true,
+    "siteName": {
+      "fa": "پارسا",
+      "en": "Parsa"
+    },
+    "role": {
+      "fa": "تدوینگر ویدیو و طراح تامنیل",
+      "en": "Video editor & thumbnail designer"
+    },
+    "accent": "#ff3d2e",
+    "defaultLang": "fa",
+    "formKey": "",
+    "available": true,
+    "availableText": {
+      "fa": "پذیرش پروژه جدید",
+      "en": "Taking new projects"
+    },
+    "avatar": ""
+  },
+  "hero": {
+    "title": {
+      "fa": "هر فریم، یک تصمیم.",
+      "en": "Every frame is a decision."
+    },
+    "text": {
+      "fa": "ریلز اینستاگرام و ویدیوی یوتیوب را طوری تدوین می‌کنم که بیننده تا ثانیه آخر بماند. تامنیل و کاوری می‌سازم که در میان صدها ویدیو دیده شود.",
+      "en": "I cut Instagram Reels and YouTube videos that keep viewers to the last second, and design thumbnails and covers that stand out in a crowded feed."
+    },
+    "reelVideo": "",
+    "reelLink": ""
+  },
+  "about": {
+    "photo": "",
+    "text": {
+      "fa": "من تدوینگر و تولیدکننده محتوا هستم. کارم را با تدوین ویدیوهای کوتاه شروع کردم و حالا برای کسب‌وکارها و تولیدکننده‌های محتوا ریلز، ویدیوی یوتیوب، تامنیل و کاور می‌سازم. برایم ریتم، داستان و ثانیه‌های اول ویدیو مهم‌تر از هر افکتی است.",
+      "en": "I'm a video editor and content creator. I started with short-form edits and now make Reels, YouTube videos, thumbnails and covers for businesses and creators. Rhythm, story and the first seconds of a video matter more to me than any effect."
+    },
+    "tools": [
+      "Premiere Pro",
+      "After Effects",
+      "DaVinci Resolve",
+      "Photoshop",
+      "CapCut"
+    ],
+    "skills": [
+      {
+        "fa": "تدوین ریتمیک و داستان‌گو",
+        "en": "Rhythmic, story-led editing"
+      },
+      {
+        "fa": "زیرنویس و تایپوگرافی متحرک",
+        "en": "Captions & kinetic typography"
+      },
+      {
+        "fa": "اصلاح رنگ و صدا",
+        "en": "Colour & sound cleanup"
+      },
+      {
+        "fa": "طراحی تامنیل پربازدید",
+        "en": "High-click thumbnail design"
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "s1",
+      "title": {
+        "fa": "تدوین ریلز و ویدیوی کوتاه",
+        "en": "Reels & short-form editing"
+      },
+      "text": {
+        "fa": "قلاب قوی در ثانیه‌های اول، زیرنویس، موسیقی و افکت صوتی، خروجی عمودی آماده انتشار.",
+        "en": "A strong hook in the first seconds, captions, music and sound design, vertical export ready to post."
+      }
+    },
+    {
+      "id": "s2",
+      "title": {
+        "fa": "تدوین ویدیوی یوتیوب",
+        "en": "YouTube video editing"
+      },
+      "text": {
+        "fa": "از راف‌کات تا خروجی نهایی: حذف مکث‌ها، بی‌رول، گرافیک، اصلاح رنگ و صدا.",
+        "en": "From rough cut to final export: pacing, B-roll, graphics, colour and audio."
+      }
+    },
+    {
+      "id": "s3",
+      "title": {
+        "fa": "طراحی تامنیل",
+        "en": "Thumbnail design"
+      },
+      "text": {
+        "fa": "تامنیل خوانا در اندازه کوچک، با چند نسخه برای تست.",
+        "en": "Thumbnails that read at small sizes, with variants to test."
+      }
+    },
+    {
+      "id": "s4",
+      "title": {
+        "fa": "کاور پست و ریلز",
+        "en": "Post & Reels covers"
+      },
+      "text": {
+        "fa": "کاورهای هماهنگ برای یک‌دست شدن صفحه اینستاگرام.",
+        "en": "Consistent covers that make an Instagram grid look like one brand."
+      }
+    }
+  ],
+  "process": [
+    {
+      "fa": "گفت‌وگو و بریف",
+      "en": "Brief"
+    },
+    {
+      "fa": "راف‌کات",
+      "en": "Rough cut"
+    },
+    {
+      "fa": "ریتم و صدا",
+      "en": "Pace & sound"
+    },
+    {
+      "fa": "رنگ و گرافیک",
+      "en": "Colour & graphics"
+    },
+    {
+      "fa": "خروجی نهایی",
+      "en": "Final export"
+    }
+  ],
+  "categories": [
+    {
+      "id": "reels",
+      "name": {
+        "fa": "ریلز اینستاگرام",
+        "en": "Instagram Reels"
+      },
+      "ratio": "9:16",
+      "color": "#2ec5b6",
+      "look": "phone"
+    },
+    {
+      "id": "youtube",
+      "name": {
+        "fa": "ویدیوی یوتیوب",
+        "en": "YouTube videos"
+      },
+      "ratio": "16:9",
+      "color": "#4d8dff",
+      "look": "plain"
+    },
+    {
+      "id": "thumbs",
+      "name": {
+        "fa": "تامنیل",
+        "en": "Thumbnails"
+      },
+      "ratio": "16:9",
+      "color": "#f4c430",
+      "look": "feed"
+    },
+    {
+      "id": "covers",
+      "name": {
+        "fa": "کاور",
+        "en": "Covers"
+      },
+      "ratio": "4:5",
+      "color": "#ff6fa8",
+      "look": "grid"
+    }
+  ],
+  "works": [
+    {
+      "id": "w1",
+      "cat": "reels",
+      "type": "video",
+      "featured": true,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2026",
+      "title": {
+        "fa": "ریلز معرفی کافه",
+        "en": "Café launch reel"
+      },
+      "desc": {
+        "fa": "تدوین ریتمیک ۳۰ ثانیه‌ای با زیرنویس متحرک.",
+        "en": "A 30-second rhythmic cut with animated captions."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "کافه تازه افتتاح شده بود و می‌خواست در ۳۰ ثانیه حس فضا و منوی امضایش را نشان دهد.",
+        "en": "A newly opened café wanted to show its vibe and signature menu in 30 seconds."
+      },
+      "did": {
+        "fa": "قلاب ۲ ثانیه‌ای با نمای نزدیک قهوه، کات‌های هماهنگ با بیت، زیرنویس متحرک و رنگ گرم.",
+        "en": "A 2-second hook on a coffee close-up, cuts on the beat, animated captions and a warm grade."
+      },
+      "gallery": []
+    },
+    {
+      "id": "w2",
+      "cat": "youtube",
+      "type": "video",
+      "featured": true,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2026",
+      "title": {
+        "fa": "ولاگ سفر به شمال",
+        "en": "Road-trip vlog"
+      },
+      "desc": {
+        "fa": "تدوین ولاگ ۱۲ دقیقه‌ای با اصلاح رنگ.",
+        "en": "A 12-minute vlog edit with colour grading."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "ولاگ سفر با ۳ ساعت فیلم خام از دوربین و موبایل.",
+        "en": "A travel vlog with three hours of raw footage from camera and phone."
+      },
+      "did": {
+        "fa": "انتخاب لحظه‌های کلیدی، یکدست کردن رنگ دو دوربین، موسیقی و صداگذاری محیط.",
+        "en": "Picked the key moments, matched colour across two cameras, added music and ambience."
+      },
+      "gallery": []
+    },
+    {
+      "id": "w3",
+      "cat": "thumbs",
+      "type": "image",
+      "featured": true,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2026",
+      "title": {
+        "fa": "تامنیل آموزش آشپزی",
+        "en": "Cooking tutorial thumbnail"
+      },
+      "desc": {
+        "fa": "تامنیل با چهره، متن کوتاه و رنگ تند.",
+        "en": "Face, short text and a punchy colour."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "",
+        "en": ""
+      },
+      "did": {
+        "fa": "",
+        "en": ""
+      },
+      "gallery": []
+    },
+    {
+      "id": "w4",
+      "cat": "covers",
+      "type": "image",
+      "featured": true,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2025",
+      "title": {
+        "fa": "کاورهای پیج فروشگاه",
+        "en": "Shop page covers"
+      },
+      "desc": {
+        "fa": "مجموعه کاور یک‌دست برای هایلایت و ریلز.",
+        "en": "A matching cover set for highlights and Reels."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "",
+        "en": ""
+      },
+      "did": {
+        "fa": "",
+        "en": ""
+      },
+      "gallery": []
+    },
+    {
+      "id": "w5",
+      "cat": "reels",
+      "type": "video",
+      "featured": false,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2025",
+      "title": {
+        "fa": "ریلز باشگاه ورزشی",
+        "en": "Gym promo reel"
+      },
+      "desc": {
+        "fa": "کات‌های سریع هماهنگ با بیت موسیقی.",
+        "en": "Fast cuts synced to the beat."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "",
+        "en": ""
+      },
+      "did": {
+        "fa": "",
+        "en": ""
+      },
+      "gallery": []
+    },
+    {
+      "id": "w6",
+      "cat": "youtube",
+      "type": "video",
+      "featured": false,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2025",
+      "title": {
+        "fa": "ویدیوی بررسی گوشی",
+        "en": "Phone review video"
+      },
+      "desc": {
+        "fa": "بی‌رول محصول، گرافیک مشخصات و صداگذاری.",
+        "en": "Product B-roll, spec graphics and sound."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "",
+        "en": ""
+      },
+      "did": {
+        "fa": "",
+        "en": ""
+      },
+      "gallery": []
+    },
+    {
+      "id": "w7",
+      "cat": "thumbs",
+      "type": "image",
+      "featured": false,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2025",
+      "title": {
+        "fa": "تامنیل پادکست",
+        "en": "Podcast thumbnail"
+      },
+      "desc": {
+        "fa": "دو چهره، یک سؤال درشت.",
+        "en": "Two faces, one big question."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "",
+        "en": ""
+      },
+      "did": {
+        "fa": "",
+        "en": ""
+      },
+      "gallery": []
+    },
+    {
+      "id": "w8",
+      "cat": "covers",
+      "type": "image",
+      "featured": false,
+      "image": "",
+      "video": "",
+      "link": "",
+      "date": "2025",
+      "title": {
+        "fa": "کاور ریلز آموزشی",
+        "en": "Tutorial Reels cover"
+      },
+      "desc": {
+        "fa": "قالب کاور قابل تکرار برای یک سری آموزشی.",
+        "en": "A repeatable cover template for a tutorial series."
+      },
+      "before": "",
+      "result": {
+        "fa": "",
+        "en": ""
+      },
+      "brief": {
+        "fa": "",
+        "en": ""
+      },
+      "did": {
+        "fa": "",
+        "en": ""
+      },
+      "gallery": []
+    }
+  ],
+  "social": {
+    "instagram": "https://instagram.com/",
+    "youtube": "https://youtube.com/",
+    "telegram": "https://t.me/",
+    "whatsapp": "",
+    "aparat": "",
+    "linkedin": "",
+    "email": "hello@example.com",
+    "phone": "",
+    "behance": "",
+    "tiktok": ""
+  },
+  "stats": [],
+  "testimonials": [],
+  "clients": [],
+  "packages": [
+    {
+      "id": "p1",
+      "title": {
+        "fa": "پکیج ریلز",
+        "en": "Reels pack"
+      },
+      "price": {
+        "fa": "قیمت توافقی",
+        "en": "Price on request"
+      },
+      "items": {
+        "fa": "۴ ریلز در ماه\nزیرنویس و موسیقی\nکاور برای هر ریلز",
+        "en": "4 Reels a month\nCaptions & music\nA cover for each Reel"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "fa": "پکیج یوتیوب",
+        "en": "YouTube pack"
+      },
+      "price": {
+        "fa": "قیمت توافقی",
+        "en": "Price on request"
+      },
+      "items": {
+        "fa": "تدوین کامل یک ویدیو\nاصلاح رنگ و صدا\nیک تامنیل با دو نسخه",
+        "en": "One full video edit\nColour & audio\nOne thumbnail, two variants"
+      },
+      "featured": true
+    },
+    {
+      "id": "p3",
+      "title": {
+        "fa": "فقط تامنیل",
+        "en": "Thumbnails only"
+      },
+      "price": {
+        "fa": "قیمت توافقی",
+        "en": "Price on request"
+      },
+      "items": {
+        "fa": "طراحی تامنیل\nدو نسخه برای تست\nتحویل سریع",
+        "en": "Thumbnail design\nTwo variants to test\nFast delivery"
+      }
+    }
+  ],
+  "faq": [
+    {
+      "q": {
+        "fa": "تحویل کار چقدر طول می‌کشد؟",
+        "en": "How long does delivery take?"
+      },
+      "a": {
+        "fa": "بسته به طول و نوع ویدیو؛ زمان دقیق را قبل از شروع با هم مشخص می‌کنیم.",
+        "en": "It depends on the length and type of video; we agree on a date before starting."
+      }
+    },
+    {
+      "q": {
+        "fa": "امکان اصلاح دارد؟",
+        "en": "Do you offer revisions?"
+      },
+      "a": {
+        "fa": "بله. تعداد دفعات اصلاح در هر پکیج مشخص است.",
+        "en": "Yes. Each package includes a set number of revisions."
+      }
+    },
+    {
+      "q": {
+        "fa": "فایل‌ها را چطور بفرستم؟",
+        "en": "How do I send my footage?"
+      },
+      "a": {
+        "fa": "از طریق گوگل‌درایو، تلگرام یا هر سرویسی که راحت هستید.",
+        "en": "Via Google Drive, Telegram or any service you prefer."
+      }
+    }
+  ]
+}
