@@ -2,8 +2,8 @@
 const { esc, safeUrl, safeColor, ratioOf, t, poster, embedOf } = PF;
 const $ = s => document.querySelector(s);
 const UI = {
-  fa: { shop: 'فروشگاه', shopLead: 'فایل‌ها و پکیج‌های آماده؛ خرید آنلاین یا سفارش با یک پیام.', digital: 'فایل دیجیتال', service: 'پکیج خدمات', buy: 'خرید آنلاین', orderWa: 'سفارش در واتساپ', orderTg: 'سفارش در تلگرام', ask: 'سفارش و سؤال', soldOut: 'فعلاً موجود نیست', noProd: 'به‌زودی محصولات اینجا اضافه می‌شوند.', waMsg: 'سلام، برای خرید «{p}» پیام می‌دهم.', home: 'خانه', work: 'نمونه‌کارها', services: 'خدمات', about: 'درباره من', contact: 'تماس', seeWork: 'دیدن نمونه‌کارها', back: 'همه نمونه‌کارها', brief: 'بریف و چالش', did: 'کاری که کردم', outcome: 'نتیجه', details: 'مشخصات پروژه', cat: 'دسته', year: 'سال', share: 'کپی لینک این پروژه', copied: 'لینک کپی شد', copyFail: 'کپی نشد؛ لینک را از نوار آدرس بردارید', gallery: 'تصاویر بیشتر', prevP: 'پروژه قبلی', nextP: 'پروژه بعدی', similar: 'یک پروژه مثل این می‌خواهید؟', showreel: 'شوریل', quick: 'تماس سریع', notFound: 'این پروژه پیدا نشد.', workLead: 'کارها را بر اساس نوع ببینید؛ روی هر کار بزنید تا بزرگ شود یا پخش شود.', order: 'سفارش پروژه', reel: 'پخش شوریل', featured: 'کارهای منتخب', all: 'همه', items: 'نمونه', allWork: 'همه نمونه‌کارها', byCat: 'نمونه‌کارها به تفکیک', svcTitle: 'خدمات', svcLead: 'از ایده تا خروجی آماده انتشار، کنار شما هستم.', pk: 'پکیج‌ها', proc: 'مراحل کار', faq: 'سؤالات پرتکرار', tools: 'ابزارها', skills: 'مهارت‌ها', said: 'نظر مشتری‌ها', clients: 'همکاری با', ctaT: 'پروژه بعدی‌تان را با هم تدوین کنیم؟', ctaB: 'شروع گفت‌وگو', cTitle: 'بیایید حرف بزنیم', cText: 'درباره پروژه‌تان بنویسید؛ معمولاً همان روز جواب می‌دهم.', name: 'نام شما', reply: 'ایمیل یا شماره تماس', type: 'نوع پروژه', other: 'سایر', message: 'توضیح پروژه', send: 'ارسال پیام', sending: 'در حال ارسال…', sent: 'پیام شما رسید. به‌زودی جواب می‌دهم.', fail: 'ارسال نشد. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', noForm: 'فرم تماس هنوز فعال نشده است. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', need: 'لطفاً نام، راه ارتباطی و توضیح را بنویسید.', open: 'مشاهده در صفحه اصلی', none: 'هنوز نمونه‌کاری در این دسته نیست.', rights: 'همه حقوق محفوظ است.', direct: 'راه‌های ارتباطی', clips: 'کلیپ', sample: 'محتوای این سایت نمونه است و از پنل مدیریت عوض می‌شود.', before: 'قبل', after: 'بعد', ba: 'قبل / بعد', prev: 'قبلی', next: 'بعدی', playPause: 'پخش / توقف', program: 'مانیتور' },
-  en: { shop: 'Shop', shopLead: 'Ready-made files and packages; buy online or order with one message.', digital: 'Digital file', service: 'Service package', buy: 'Buy online', orderWa: 'Order on WhatsApp', orderTg: 'Order on Telegram', ask: 'Order / ask', soldOut: 'Currently unavailable', noProd: 'Products are coming soon.', waMsg: 'Hi, I would like to buy “{p}”.', home: 'Home', work: 'Work', services: 'Services', about: 'About', contact: 'Contact', seeWork: 'See my work', back: 'All work', brief: 'Brief & challenge', did: 'What I did', outcome: 'Result', details: 'Project details', cat: 'Category', year: 'Year', share: 'Copy link to this project', copied: 'Link copied', copyFail: 'Could not copy; use the address bar', gallery: 'More images', prevP: 'Previous project', nextP: 'Next project', similar: 'Want a project like this?', showreel: 'Showreel', quick: 'Quick contact', notFound: 'Project not found.', workLead: 'Browse by type; tap any piece to open or play it.', order: 'Start a project', reel: 'Play showreel', featured: 'Selected work', all: 'All', items: 'pieces', allWork: 'All work', byCat: 'Work by category', svcTitle: 'Services', svcLead: 'From idea to a ready-to-post export, I have you covered.', pk: 'Packages', proc: 'How I work', faq: 'FAQ', tools: 'Tools', skills: 'Skills', said: 'What clients say', clients: 'Worked with', ctaT: 'Shall we cut your next project together?', ctaB: 'Get in touch', cTitle: "Let's talk", cText: 'Tell me about your project; I usually reply the same day.', name: 'Your name', reply: 'Email or phone', type: 'Project type', other: 'Other', message: 'About the project', send: 'Send message', sending: 'Sending…', sent: 'Message received. I will reply soon.', fail: 'Could not send. Please use the contact links beside the form.', noForm: 'The contact form is not set up yet. Please use the contact links beside the form.', need: 'Please fill in your name, a way to reply and the message.', open: 'View original', none: 'No work in this category yet.', rights: 'All rights reserved.', direct: 'Direct contact', clips: 'clips', sample: 'This site shows sample content, editable from the admin panel.', before: 'Before', after: 'After', ba: 'Before / after', prev: 'Previous', next: 'Next', playPause: 'Play / pause', program: 'Program' }
+  fa: { soon: 'به‌زودی مطالب این بخش اضافه می‌شود.', more: 'مشاهده', shop: 'فروشگاه', shopLead: 'فایل‌ها و پکیج‌های آماده؛ خرید آنلاین یا سفارش با یک پیام.', digital: 'فایل دیجیتال', service: 'پکیج خدمات', buy: 'خرید آنلاین', orderWa: 'سفارش در واتساپ', orderTg: 'سفارش در تلگرام', ask: 'سفارش و سؤال', soldOut: 'فعلاً موجود نیست', noProd: 'به‌زودی محصولات اینجا اضافه می‌شوند.', waMsg: 'سلام، برای خرید «{p}» پیام می‌دهم.', home: 'خانه', work: 'نمونه‌کارها', services: 'خدمات', about: 'درباره من', contact: 'تماس', seeWork: 'دیدن نمونه‌کارها', back: 'همه نمونه‌کارها', brief: 'بریف و چالش', did: 'کاری که کردم', outcome: 'نتیجه', details: 'مشخصات پروژه', cat: 'دسته', year: 'سال', share: 'کپی لینک این پروژه', copied: 'لینک کپی شد', copyFail: 'کپی نشد؛ لینک را از نوار آدرس بردارید', gallery: 'تصاویر بیشتر', prevP: 'پروژه قبلی', nextP: 'پروژه بعدی', similar: 'یک پروژه مثل این می‌خواهید؟', showreel: 'شوریل', quick: 'تماس سریع', notFound: 'این پروژه پیدا نشد.', workLead: 'کارها را بر اساس نوع ببینید؛ روی هر کار بزنید تا بزرگ شود یا پخش شود.', order: 'سفارش پروژه', reel: 'پخش شوریل', featured: 'کارهای منتخب', all: 'همه', items: 'نمونه', allWork: 'همه نمونه‌کارها', byCat: 'نمونه‌کارها به تفکیک', svcTitle: 'خدمات', svcLead: 'از ایده تا خروجی آماده انتشار، کنار شما هستم.', pk: 'پکیج‌ها', proc: 'مراحل کار', faq: 'سؤالات پرتکرار', tools: 'ابزارها', skills: 'مهارت‌ها', said: 'نظر مشتری‌ها', clients: 'همکاری با', ctaT: 'پروژه بعدی‌تان را با هم تدوین کنیم؟', ctaB: 'شروع گفت‌وگو', cTitle: 'بیایید حرف بزنیم', cText: 'درباره پروژه‌تان بنویسید؛ معمولاً همان روز جواب می‌دهم.', name: 'نام شما', reply: 'ایمیل یا شماره تماس', type: 'نوع پروژه', other: 'سایر', message: 'توضیح پروژه', send: 'ارسال پیام', sending: 'در حال ارسال…', sent: 'پیام شما رسید. به‌زودی جواب می‌دهم.', fail: 'ارسال نشد. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', noForm: 'فرم تماس هنوز فعال نشده است. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', need: 'لطفاً نام، راه ارتباطی و توضیح را بنویسید.', open: 'مشاهده در صفحه اصلی', none: 'هنوز نمونه‌کاری در این دسته نیست.', rights: 'همه حقوق محفوظ است.', direct: 'راه‌های ارتباطی', clips: 'کلیپ', sample: 'محتوای این سایت نمونه است و از پنل مدیریت عوض می‌شود.', before: 'قبل', after: 'بعد', ba: 'قبل / بعد', prev: 'قبلی', next: 'بعدی', playPause: 'پخش / توقف', program: 'مانیتور' },
+  en: { soon: 'Content is coming soon.', more: 'View', shop: 'Shop', shopLead: 'Ready-made files and packages; buy online or order with one message.', digital: 'Digital file', service: 'Service package', buy: 'Buy online', orderWa: 'Order on WhatsApp', orderTg: 'Order on Telegram', ask: 'Order / ask', soldOut: 'Currently unavailable', noProd: 'Products are coming soon.', waMsg: 'Hi, I would like to buy “{p}”.', home: 'Home', work: 'Work', services: 'Services', about: 'About', contact: 'Contact', seeWork: 'See my work', back: 'All work', brief: 'Brief & challenge', did: 'What I did', outcome: 'Result', details: 'Project details', cat: 'Category', year: 'Year', share: 'Copy link to this project', copied: 'Link copied', copyFail: 'Could not copy; use the address bar', gallery: 'More images', prevP: 'Previous project', nextP: 'Next project', similar: 'Want a project like this?', showreel: 'Showreel', quick: 'Quick contact', notFound: 'Project not found.', workLead: 'Browse by type; tap any piece to open or play it.', order: 'Start a project', reel: 'Play showreel', featured: 'Selected work', all: 'All', items: 'pieces', allWork: 'All work', byCat: 'Work by category', svcTitle: 'Services', svcLead: 'From idea to a ready-to-post export, I have you covered.', pk: 'Packages', proc: 'How I work', faq: 'FAQ', tools: 'Tools', skills: 'Skills', said: 'What clients say', clients: 'Worked with', ctaT: 'Shall we cut your next project together?', ctaB: 'Get in touch', cTitle: "Let's talk", cText: 'Tell me about your project; I usually reply the same day.', name: 'Your name', reply: 'Email or phone', type: 'Project type', other: 'Other', message: 'About the project', send: 'Send message', sending: 'Sending…', sent: 'Message received. I will reply soon.', fail: 'Could not send. Please use the contact links beside the form.', noForm: 'The contact form is not set up yet. Please use the contact links beside the form.', need: 'Please fill in your name, a way to reply and the message.', open: 'View original', none: 'No work in this category yet.', rights: 'All rights reserved.', direct: 'Direct contact', clips: 'clips', sample: 'This site shows sample content, editable from the admin panel.', before: 'Before', after: 'After', ba: 'Before / after', prev: 'Previous', next: 'Next', playPause: 'Play / pause', program: 'Program' }
 };
 const sv = b => `<svg viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
 const st = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
@@ -24,7 +24,7 @@ const ICONS = {
 };
 const SOC = { instagram: ['Instagram', 'اینستاگرام'], youtube: ['YouTube', 'یوتیوب'], tiktok: ['TikTok', 'تیک‌تاک'], telegram: ['Telegram', 'تلگرام'], whatsapp: ['WhatsApp', 'واتساپ'], aparat: ['Aparat', 'آپارات'], behance: ['Behance', 'بیهنس'], linkedin: ['LinkedIn', 'لینکدین'], email: ['Email', 'ایمیل'], phone: ['Phone', 'تلفن'] };
 
-let C = null, lang = 'fa', raf = 0, cur = 0, filter = 'all', playing = true;
+let C = null, C0 = null, lang = 'fa', raf = 0, cur = 0, filter = 'all', playing = true;
 const L = k => UI[lang][k];
 const catOf = id => C.categories.find(c => c.id === id) || { name: { fa: '', en: '' }, ratio: '16:9', color: '#888', look: 'plain' };
 const imgOf = (w, ratio) => safeUrl(w.image) || poster(w, catOf(w.cat), lang, ratio);
@@ -61,6 +61,9 @@ function chrome() {
   $('#lang').textContent = lang === 'fa' ? 'EN' : 'فا';
   for (const a of document.querySelectorAll('#nav a')) a.textContent = L(a.dataset.i);
   for (const a of document.querySelectorAll('#nav a')) a.hidden = !on(a.dataset.i);
+  document.querySelectorAll('#nav a.cx').forEach(a => a.remove());
+  const ref = $('#nav a[data-i=contact]');
+  for (const x of C.custom) { const a = document.createElement('a'); a.href = '#c-' + x.id; a.className = 'cx'; a.dataset.c = x.id; a.textContent = t(x.title, lang); ref.before(a); }
   $('#f-name').textContent = name; $('#f-role').textContent = role;
   $('#f-copy').textContent = `© ${num(new Date().getFullYear())} ${name}. ${L('rights')}`;
   $('#f-social').innerHTML = socialLinks().map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(SOC[l.k][0])}">${icon(l.k)}</a>`).join('');
@@ -78,6 +81,36 @@ function card(w) {
   if (look === 'feed') return `<button class="w feed" ${attrs}><div class="m"><img loading="lazy" src="${img}" alt="">${ba}</div><div class="meta"><span class="av">${avaHTML()}</span><div><h3>${title}</h3><p class="ch">${res ? `<span class="res">${res}</span>` : esc(t(c.name, lang))}</p></div></div></button>`;
   if (look === 'grid') return `<button class="w tile" ${attrs}><div class="m"><img loading="lazy" src="${img}" alt="">${ba}<div class="ov"><b>${title}</b><p class="small">${res || desc}</p></div></div></button>`;
   return `<button class="w plain" ${attrs}><div class="m" style="aspect-ratio:${ratioOf(c.ratio)}"><img loading="lazy" src="${img}" alt="">${w.type === 'video' ? '<span class="vid"></span>' : ''}${ba}</div><div class="t"><h3>${title}</h3><p>${desc}</p>${res ? `<p class="res">${res}</p>` : ''}</div></button>`;
+}
+
+/* ---------- language: each item can be shown in both versions, or only in Persian or only in English ---------- */
+const vis = x => !x || typeof x !== 'object' || !x.langs || x.langs === 'both' || x.langs === lang;
+function applyLang() {
+  const c = { ...C0 };
+  for (const k of ['works', 'categories', 'services', 'packages', 'faq', 'testimonials', 'clients', 'stats']) c[k] = (C0[k] || []).filter(vis);
+  const hiddenCats = new Set((C0.categories || []).filter(x => !vis(x)).map(x => x.id));
+  c.works = c.works.filter(w => !hiddenCats.has(w.cat));
+  c.shop = { ...(C0.shop || {}), products: (C0.shop?.products || []).filter(vis) };
+  c.custom = (C0.custom || []).filter(x => x.enabled !== false && vis(x) && t(x.title, lang)).map(x => ({ ...x, items: (x.items || []).filter(vis) }));
+  C = c;
+}
+
+/* ---------- custom sections the owner adds from the panel ---------- */
+function viewCustom(x) {
+  const look = ['grid', 'list', 'gallery'].includes(x.look) ? x.look : 'grid';
+  const items = x.items.filter(i => t(i.title, lang) || t(i.text, lang) || i.image || i.video);
+  const item = i => {
+    const img = safeUrl(i.image), vid = safeUrl(i.video), link = safeUrl(i.link), title = t(i.title, lang), text = t(i.text, lang);
+    const media = vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"${img ? ` poster="${esc(img)}"` : ''}></video>`
+      : img ? (look === 'gallery' ? `<button type="button" class="zoom" data-img="${esc(img)}" aria-label="${esc(title)}"><img loading="lazy" src="${esc(img)}" alt=""></button>` : `<img loading="lazy" src="${esc(img)}" alt="">`) : '';
+    const b = (title ? `<h3>${esc(title)}</h3>` : '') + (text ? `<p>${esc(text)}</p>` : '') + (link ? `<a class="btn sec" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(t(i.btn, lang) || L('more'))}</a>` : '');
+    return `<article class="cx-i">${media ? `<div class="m">${media}</div>` : ''}${b ? `<div class="b">${b}</div>` : ''}</article>`;
+  };
+  const en = x.title?.en || '';
+  return `<section class="band"><div class="wrap">
+    ${pageHead(/^[\x20-\x7e]+$/.test(en) ? en.toUpperCase().slice(0, 12) : '', t(x.title, lang), t(x.lead, lang))}
+    ${items.length ? `<div class="cx cx-${look}">${items.map(item).join('')}</div>` : `<p class="empty">${L('soon')}</p>`}
+  </div></section>${ctaBand()}`;
 }
 
 /* prices: group digits in threes, Persian digits in Persian, and add the currency when it is missing */
@@ -374,13 +407,14 @@ const fabIO = new IntersectionObserver(es => { for (const e of es) e.isIntersect
 const VIEWS = { home: viewHome, work: viewWork, services: viewServices, about: viewAbout, contact: viewContact, shop: viewShop };
 function route() {
   cancelAnimationFrame(raf);
-  const h = location.hash.slice(1), proj = /^p-[\w-]+$/.test(h) ? h.slice(2) : '', v = proj && on('work') ? 'work' : VIEWS[h] && on(h) ? h : 'home';
+  const h0 = location.hash.slice(1), cust = /^c-[\w-]+$/.test(h0) ? C.custom.find(x => x.id === h0.slice(2)) : null, h = cust ? 'custom' : h0, proj = /^p-[\w-]+$/.test(h) ? h.slice(2) : '', v = proj && on('work') ? 'work' : VIEWS[h] && on(h) ? h : 'home';
   const showProj = proj && on('work');
-  $('#app').innerHTML = showProj ? viewProject(proj) : VIEWS[v]();
+  $('#app').innerHTML = cust ? viewCustom(cust) : showProj ? viewProject(proj) : VIEWS[v]();
   for (const k of Object.keys(VIEWS)) if (!on(k)) document.querySelectorAll(`#app a[href="#${k}"]`).forEach(a => a.remove());
   if (showProj) { const w = C.works.find(x => x.id === proj); if (w) document.title = `${t(w.title, lang)} | ${t(C.settings.siteName, lang)}`; const cmp = $('#cmp'); if (cmp) cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%')); }
+  else if (cust) document.title = `${t(cust.title, lang)} | ${t(C.settings.siteName, lang)}`;
   else document.title = `${t(C.settings.siteName, lang)} | ${t(C.settings.role, lang)}`;
-  for (const a of document.querySelectorAll('#nav a')) { if (a.dataset.i === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  for (const a of document.querySelectorAll('#nav a')) { if (cust ? a.dataset.c === cust.id : a.dataset.i === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (v === 'home') startSuite();
   fabIO.disconnect(); fabSeen.clear(); document.querySelectorAll('.cta .btn, .side .row, .case-side, .form .btn, .prod .acts').forEach(el => fabIO.observe(el));
   if (v === 'contact') $('#cf').addEventListener('submit', sendForm);
@@ -388,6 +422,7 @@ function route() {
 $('#app').addEventListener('click', e => {
   if (e.target.closest('#reel')) return openReel();
   const w = e.target.closest('.w'); if (w) { if (on('work')) location.hash = 'p-' + w.dataset.w; else openWork(w.dataset.w); return; }
+  const z = e.target.closest('.zoom'); if (z) return showLb(`<img src="${esc(z.dataset.img)}" alt="">`, '');
   const g = e.target.closest('.gal'); if (g) return showLb(`<img src="${esc(g.dataset.img)}" alt="">`, '');
   const sh = e.target.closest('#share'); if (sh) { const done = ok => { sh.textContent = L(ok ? 'copied' : 'copyFail'); setTimeout(() => sh.textContent = L('share'), 2500); }; try { navigator.clipboard.writeText(location.href).then(() => done(1), () => done(0)); } catch { done(0); } return; }
   const sc = e.target.closest('[data-sf]'); if (sc) { sfilter = sc.dataset.sf; route(); return; }
@@ -408,21 +443,21 @@ $('#nav').addEventListener('click', e => { if (e.target.closest('a[data-i=work]'
 $('#lb-x').addEventListener('click', closeLb);
 $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
 $('#lb').addEventListener('close', () => { $('#lb-media').innerHTML = ''; });
-$('#lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('pf-ui-lang', lang); } catch {} try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u); } } catch {} chrome(); route(); });
+$('#lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('pf-ui-lang', lang); } catch {} try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u); } } catch {} applyLang(); chrome(); route(); });
 window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
 const T0 = performance.now();
 const tcTick = () => { const s = (performance.now() - T0) / 1000, p = n => String(Math.floor(n)).padStart(2, '0'); $('#tc').textContent = `${p(s / 3600)}:${p(s / 60 % 60)}:${p(s % 60)}:${p((s % 1) * 25)}`; requestAnimationFrame(tcTick); };
 
 (async () => {
-  C = await PF.load('');
-  if (!C) { $('#app').innerHTML = '<section class="band"><p class="loading">content.json not found</p></section>'; return; }
-  for (const k of ['works', 'categories', 'services', 'packages', 'faq', 'testimonials', 'clients', 'stats', 'process']) C[k] ||= [];
-  C.hero ||= {}; C.about ||= {}; C.social ||= {};
+  C0 = await PF.load('');
+  if (!C0) { $('#app').innerHTML = '<section class="band"><p class="loading">content.json not found</p></section>'; return; }
+  for (const k of ['works', 'categories', 'services', 'packages', 'faq', 'testimonials', 'clients', 'stats', 'process', 'custom']) C0[k] ||= [];
+  C0.hero ||= {}; C0.about ||= {}; C0.social ||= {}; C = C0;
   let saved = null; try { localStorage.removeItem('pf-lang'); saved = localStorage.getItem('pf-ui-lang'); } catch {}
   const qLang = new URLSearchParams(location.search).get('lang'); if (qLang === 'en' || qLang === 'fa') saved = qLang;
   lang = saved === 'en' || saved === 'fa' ? saved : (C.settings.defaultLang === 'en' ? 'en' : 'fa');
-  chrome(); route();
+  applyLang(); chrome(); route();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tcTick);
 })();
 }

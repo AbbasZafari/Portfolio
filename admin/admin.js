@@ -224,10 +224,13 @@ async function onGallery(input, file) {
 /* ---------- tabs ---------- */
 const TABS = {
   profile: ['پروفایل و نام', paneProfile], works: ['نمونه‌کارها', paneWorks], cats: ['دسته‌بندی‌ها', paneCats], home: ['صفحه اول', paneHome], about: ['درباره من', paneAbout],
-  services: ['خدمات، پکیج‌ها، سؤالات', paneServices], shop: ['فروشگاه', paneShop], trust: ['نظرات و همکاری‌ها', paneTrust], social: ['تماس و شبکه‌ها', paneSocial], look: ['تنظیمات سایت', paneLook], backup: ['پشتیبان‌گیری', paneBackup]
+  services: ['خدمات، پکیج‌ها، سؤالات', paneServices], shop: ['فروشگاه', paneShop], custom: ['بخش‌های دلخواه', paneCustom], trust: ['نظرات و همکاری‌ها', paneTrust], social: ['تماس و شبکه‌ها', paneSocial], look: ['تنظیمات سایت', paneLook], backup: ['پشتیبان‌گیری', paneBackup]
 };
 let dlgOpen = null; // id of work open in the editor dialog
 function refreshCurrent() { if (dlgOpen) editWork(dlgOpen); else render(); }
+const LANGS = [['both', 'هر دو نسخه (فارسی و انگلیسی)'], ['fa', 'فقط نسخه فارسی'], ['en', 'فقط نسخه انگلیسی']];
+const langSel = (path, v) => `<label>نمایش در<select data-p="${path}.langs" data-rerender>${LANGS.map(([k, n]) => `<option value="${k}" ${(v || 'both') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+const langTag = v => v === 'fa' ? ' · فقط فارسی' : v === 'en' ? ' · فقط انگلیسی' : '';
 const PAGES = [['work', 'نمونه‌کارها'], ['services', 'خدمات'], ['shop', 'فروشگاه'], ['about', 'درباره من'], ['contact', 'تماس']];
 const pagePath = k => k === 'shop' ? 'shop.enabled' : 'settings.pages.' + k;
 const pageIsOn = k => k === 'shop' ? !!C.shop?.enabled : C.settings.pages?.[k] !== false;
@@ -258,6 +261,7 @@ function editWork(id) {
   $('#dlg-body').innerHTML = `<div class="row" style="justify-content:space-between"><h2>ویرایش نمونه‌کار</h2><button class="btn sm" type="button" data-act="closeDlg">بستن</button></div>
     <div class="two"><label>دسته‌بندی<select data-p="${p}.cat">${C.categories.map(c => `<option value="${esc(c.id)}" ${c.id === w.cat ? 'selected' : ''}>${esc(t(c.name, 'fa'))}</option>`).join('')}</select></label>
     <label>نوع کار<select data-p="${p}.type" data-rerender><option value="image" ${w.type !== 'video' ? 'selected' : ''}>عکس (تامنیل، کاور…)</option><option value="video" ${w.type === 'video' ? 'selected' : ''}>ویدیو</option></select></label></div>
+    ${langSel(p, w.langs)}
     ${bi('عنوان', p + '.title')}${bi('توضیح کوتاه', p + '.desc', true)}
     ${uploader(w.type === 'video' ? 'تصویر کاور ویدیو' : 'تصویر', p + '.image', 'image', 'عکس خودکار بهینه و کم‌حجم می‌شود.')}
     ${w.type === 'video' ? `${uploader('فایل ویدیو (اختیاری)', p + '.video', 'video', 'تا ۴۰ مگابایت. برای ویدیوی بلندتر، لینک یوتیوب یا آپارات بگذارید.')}
@@ -274,9 +278,10 @@ function editWork(id) {
   const d = $('#dlg'); if (!d.open) d.showModal();
 }
 
+const NOLANG = ['about.skills', 'process'];
 function listPane(lp, title, addLabel, rowFn, newItem) {
   const arr = getPath(C, lp) || [];
-  return `${arr.map((it, i) => `<div class="lrow"><div class="lrow-h"><b>${esc(title(it, i))}</b><div class="row"><button class="btn sm" type="button" data-act="up" data-l="${lp}" data-i="${i}" aria-label="بالاتر">▲</button><button class="btn sm" type="button" data-act="down" data-l="${lp}" data-i="${i}" aria-label="پایین‌تر">▼</button><button class="btn sm danger" type="button" data-act="del" data-l="${lp}" data-i="${i}">حذف</button></div></div>${rowFn(`${lp}.${i}`, it, i)}</div>`).join('')}
+  return `${arr.map((it, i) => `<div class="lrow"><div class="lrow-h"><b>${esc(title(it, i) + (it && typeof it === 'object' ? langTag(it.langs) : ''))}</b><div class="row"><button class="btn sm" type="button" data-act="up" data-l="${lp}" data-i="${i}" aria-label="بالاتر">▲</button><button class="btn sm" type="button" data-act="down" data-l="${lp}" data-i="${i}" aria-label="پایین‌تر">▼</button><button class="btn sm danger" type="button" data-act="del" data-l="${lp}" data-i="${i}">حذف</button></div></div>${it && typeof it === 'object' && !NOLANG.includes(lp) ? langSel(`${lp}.${i}`, it.langs) : ''}${rowFn(`${lp}.${i}`, it, i)}</div>`).join('')}
   <div><button class="btn sec" type="button" data-act="add" data-l="${lp}" data-new='${esc(JSON.stringify(newItem))}'>${esc(addLabel)}</button></div>`;
 }
 function paneCats() {
@@ -312,6 +317,21 @@ function paneTrust() {
   return `<p class="intro">نظر واقعی مشتری‌ها و نام برندهایی که با آن‌ها کار کرده‌اید، اعتماد بازدیدکننده را خیلی بالا می‌برد. فقط موارد واقعی را با اجازه خودشان بگذارید. تا وقتی خالی باشد، این بخش در سایت دیده نمی‌شود.</p><h2>نظر مشتری‌ها</h2>` +
     listPane('testimonials', s => s.name || 'نظر جدید', '+ افزودن نظر', p => one('نام مشتری', p + '.name') + bi('سمت یا پیج', p + '.role') + bi('متن نظر', p + '.text', true), { name: '', role: { fa: '', en: '' }, text: { fa: '', en: '' } }) +
     `<h2 style="margin-top:12px">برندها و همکاری‌ها</h2>` + listPane('clients', s => s.name || 'برند جدید', '+ افزودن برند', p => one('نام برند', p + '.name') + uploader('لوگو (اختیاری)', p + '.logo', 'image', 'لوگوی بدون پس‌زمینه (PNG) بهتر است.'), { name: '', logo: '' });
+}
+function paneCustom() {
+  const LOOKS = [['grid', 'کارت‌های کنار هم (عکس + متن)'], ['list', 'ردیفی (عکس کنار متن)'], ['gallery', 'گالری عکس (با زدن، بزرگ می‌شود)']];
+  return `<p class="intro">هر بخش تازه‌ای که اینجا بسازید (مثلاً «آموزش‌ها»، «همکاری با برندها»، «رزومه» یا «جوایز») یک دکمه در منوی سایت و یک صفحه جدا می‌گیرد. داخل هر بخش هر چند مطلب که بخواهید اضافه کنید: عکس، ویدیو، متن و لینک.</p>` +
+  listPane('custom', s => t(s.title, 'fa') || t(s.title, 'en') || 'بخش جدید', '+ ساختن بخش جدید', (p, it) =>
+    `<label class="check"><input type="checkbox" data-p="${p}.enabled" ${it.enabled !== false ? 'checked' : ''}>این بخش در سایت نمایش داده شود</label>` +
+    bi('عنوان بخش (در منو و بالای صفحه)', p + '.title') + bi('توضیح کوتاه زیر عنوان (اختیاری)', p + '.lead') +
+    `<label>شکل نمایش مطالب<select data-p="${p}.look">${LOOKS.map(([k, n]) => `<option value="${k}" ${(it.look || 'grid') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <h3 style="margin:14px 0 4px">مطالب این بخش</h3>` +
+    listPane(p + '.items', x => t(x.title, 'fa') || t(x.title, 'en') || 'مطلب جدید', '+ افزودن مطلب', (q, x) =>
+      bi('عنوان', q + '.title') + bi('متن', q + '.text', true) +
+      uploader('عکس', q + '.image', 'image', 'اختیاری.') + uploader('ویدیو', q + '.video', 'video', 'اختیاری. تا ۹۵ مگابایت.') +
+      `<label>لینک (اختیاری)<input data-p="${q}.link" dir="ltr" value="${esc(x.link || '')}" placeholder="https://"></label>` + bi('متن دکمه لینک (خالی = «مشاهده»)', q + '.btn'),
+      { title: { fa: '', en: '' }, text: { fa: '', en: '' }, image: '', video: '', link: '', btn: { fa: '', en: '' }, langs: 'both' }),
+    { enabled: true, langs: 'both', look: 'grid', title: { fa: '', en: '' }, lead: { fa: '', en: '' }, items: [] });
 }
 function paneShop() {
   const sh = C.shop, ck = (k, label) => `<label class="check"><input type="checkbox" data-p="shop.${k}" ${sh[k] !== false ? 'checked' : ''}>${label}</label>`;
@@ -362,7 +382,7 @@ const ACTS = {
   async delWork(b) { const w = C.works[+b.dataset.i]; if (!await ask('حذف نمونه‌کار', `«${t(w.title, 'fa') || 'بدون عنوان'}» حذف شود؟ فایل‌هایش هم بعد از ذخیره پاک می‌شوند.`)) return; for (const f of [w.image, w.video, w.before, ...(w.gallery || [])]) if (f?.startsWith('media/')) pendingDelete.add(f); C.works.splice(+b.dataset.i, 1); setDirty(true); render(); },
   closeDlg() { dlgOpen = null; $('#dlg').close(); render(); },
   up(b) { move(b.dataset.l, +b.dataset.i, -1); }, down(b) { move(b.dataset.l, +b.dataset.i, 1); },
-  add(b) { const arr = getPath(C, b.dataset.l) || (setPath(C, b.dataset.l, []), getPath(C, b.dataset.l)); const it = JSON.parse(b.dataset.new); if (['categories', 'services', 'packages', 'shop.products'].includes(b.dataset.l)) it.id = uid(b.dataset.l[0]); arr.push(it); setDirty(true); render(); },
+  add(b) { const arr = getPath(C, b.dataset.l) || (setPath(C, b.dataset.l, []), getPath(C, b.dataset.l)); const it = JSON.parse(b.dataset.new); if (['categories', 'services', 'packages', 'shop.products', 'custom'].includes(b.dataset.l) || /^custom\.\d+\.items$/.test(b.dataset.l)) it.id = uid(b.dataset.l[0]); arr.push(it); setDirty(true); render(); },
   async del(b) {
     const lp = b.dataset.l, i = +b.dataset.i, arr = getPath(C, lp);
     if (lp === 'categories') { const n = C.works.filter(w => w.cat === arr[i].id).length; if (n) return toast(`این دسته ${n} نمونه‌کار دارد. اول آن‌ها را به دسته دیگری ببرید یا حذف کنید.`, true); }
@@ -422,7 +442,7 @@ $('#dlg').addEventListener('close', () => { if (dlgOpen) { dlgOpen = null; rende
 $('#save').addEventListener('click', save);
 $('#logout').addEventListener('click', async () => { if (dirty && !await ask('خروج', 'تغییرات ذخیره‌نشده از بین می‌رود. خارج می‌شوید؟', 'بله، خارج شو')) return; setDirty(false); logout(); });
 
-function enter() { C.settings.pages ||= {}; C.shop ||= { enabled: false }; C.shop.products ||= []; C.shop.title ||= { fa: '', en: '' }; C.shop.lead ||= { fa: '', en: '' }; C.works ||= []; C.categories ||= []; C.services ||= []; C.process ||= []; C.packages ||= []; C.faq ||= []; C.testimonials ||= []; C.clients ||= []; C.stats ||= []; C.hero ||= {}; C.about ||= {}; C.about.skills ||= []; C.social ||= {}; $('#login').hidden = true; $('#main').hidden = false; $('#gh-err').hidden = true; render(); bumpIdle(); }
+function enter() { C.custom ||= []; C.settings.pages ||= {}; C.shop ||= { enabled: false }; C.shop.products ||= []; C.shop.title ||= { fa: '', en: '' }; C.shop.lead ||= { fa: '', en: '' }; C.works ||= []; C.categories ||= []; C.services ||= []; C.process ||= []; C.packages ||= []; C.faq ||= []; C.testimonials ||= []; C.clients ||= []; C.stats ||= []; C.hero ||= {}; C.about ||= {}; C.about.skills ||= []; C.social ||= {}; $('#login').hidden = true; $('#main').hidden = false; $('#gh-err').hidden = true; render(); bumpIdle(); }
 $('#gh-form').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('#gh-go'), err = $('#gh-err'); err.hidden = true; btn.disabled = true; btn.textContent = 'در حال اتصال…';
   try { await loginGh($('#gh-owner').value.trim(), $('#gh-repo').value.trim(), $('#gh-token').value.trim()); $('#gh-token').value = ''; enter(); }

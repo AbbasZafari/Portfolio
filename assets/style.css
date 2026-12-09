@@ -381,3 +381,24 @@ p{margin:0}
 
 .prod .price,.pk .price{font-family:Vazirmatn,system-ui,sans-serif;font-weight:800;letter-spacing:0}
 .prod .price s{font-family:Vazirmatn,system-ui,sans-serif;font-weight:500}
+
+/* custom sections */
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.cx-list{display:grid;gap:16px}
+.cx-gallery{columns:3 260px;column-gap:12px}
+.cx-i{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.cx-list .cx-i{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.cx-list .cx-i:not(:has(.m)),.cx-list .cx-i:not(:has(.b)){grid-template-columns:minmax(0,1fr)}
+.cx-i .m{background:#000}
+.cx-i .m img,.cx-i .m video{width:100%;height:100%;object-fit:cover;display:block}
+.cx-grid .cx-i .m{aspect-ratio:4/3}
+.cx-list .cx-i .m{min-height:220px}
+.cx-i .b{padding:20px;display:flex;flex-direction:column;gap:10px}
+.cx-i h3{font-family:var(--sub);font-weight:700;font-size:20px;line-height:1.4}
+.cx-i .b p{color:var(--mute);white-space:pre-line;line-height:1.9}
+.cx-i .btn{align-self:flex-start;min-height:44px;padding:0 18px;margin-top:4px}
+.cx-gallery .cx-i{break-inside:avoid;margin-bottom:12px;border-radius:14px}
+.cx-gallery .cx-i .m img{height:auto}
+.cx-gallery .zoom{all:unset;display:block;cursor:zoom-in}
+.cx-gallery .cx-i .b{padding:12px 14px}
+@media(max-width:700px){.cx-list .cx-i{grid-template-columns:minmax(0,1fr)}}
