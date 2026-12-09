@@ -232,7 +232,7 @@ function refreshCurrent() { if (dlgOpen) editWork(dlgOpen); else render(); }
 const LANGS = [['both', 'هر دو نسخه (فارسی و انگلیسی)'], ['fa', 'فقط نسخه فارسی'], ['en', 'فقط نسخه انگلیسی']];
 const langSel = (path, v) => `<label>نمایش در<select data-p="${path}.langs" data-rerender>${LANGS.map(([k, n]) => `<option value="${k}" ${(v || 'both') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
 const langTag = v => v === 'fa' ? ' · فقط فارسی' : v === 'en' ? ' · فقط انگلیسی' : '';
-const PAGES = [['work', 'نمونه‌کارها'], ['services', 'خدمات'], ['shop', 'فروشگاه'], ['about', 'درباره من'], ['contact', 'تماس']];
+const PAGES = [['work', 'نمونه‌کارها'], ['services', 'خدمات'], ['shop', 'فروشگاه'], ['about', 'درباره من'], ['contact', 'تماس'], ['account', 'دکمه «ورود / ثبت‌نام» بالای سایت']];
 const pagePath = k => k === 'shop' ? 'shop.enabled' : 'settings.pages.' + k;
 const pageIsOn = k => k === 'shop' ? !!C.shop?.enabled : C.settings.pages?.[k] !== false;
 const pageToggle = k => `<div class="card"><label class="check"><input type="checkbox" data-p="${pagePath(k)}" ${pageIsOn(k) ? 'checked' : ''}>بخش «${PAGES.find(x => x[0] === k)[1]}» در سایت نمایش داده شود</label><p class="hint">اگر تیک را بردارید، این بخش و دکمه‌اش در منو از سایت پنهان می‌شود. هیچ اطلاعاتی پاک نمی‌شود و هر وقت خواستید دوباره روشنش می‌کنید.</p></div>`;
