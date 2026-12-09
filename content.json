@@ -525,5 +525,17 @@
         "en": "Via Google Drive, Telegram or any service you prefer."
       }
     }
-  ]
+  ],
+  "shop": {
+    "enabled": true,
+    "products": [],
+    "title": {
+      "fa": "",
+      "en": ""
+    },
+    "lead": {
+      "fa": "",
+      "en": ""
+    }
+  }
 }
