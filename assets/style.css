@@ -427,3 +427,8 @@ p{margin:0}
 .prod.flash{outline:2px solid var(--acc);outline-offset:4px;transition:outline-color .6s}
 #toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;padding:12px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--acc);color:var(--ink);z-index:9999;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none}
 #toast.on{opacity:1;transform:none}
+
+.pw-rules{list-style:none;margin:-4px 0 0;padding:0;display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.pw-rules li::before{content:'○';display:inline-block;width:1.4em;color:var(--mute)}
+.pw-rules li.ok{color:var(--ok)}
+.pw-rules li.ok::before{content:'✓';color:var(--ok)}
