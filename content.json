@@ -17,7 +17,8 @@
       "fa": "پذیرش پروژه جدید",
       "en": "Taking new projects"
     },
-    "avatar": ""
+    "avatar": "",
+    "pages": {}
   },
   "hero": {
     "title": {
@@ -527,7 +528,7 @@
     }
   ],
   "shop": {
-    "enabled": true,
+    "enabled": false,
     "products": [
       {
         "type": "digital",
