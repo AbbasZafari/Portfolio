@@ -528,58 +528,14 @@
     }
   ],
   "shop": {
-    "enabled": true,
-    "products": [
-      {
-        "type": "digital",
-        "title": {
-          "fa": "بیبی",
-          "en": ""
-        },
-        "desc": {
-          "fa": "سیبیسب",
-          "en": ""
-        },
-        "price": {
-          "fa": "1800000",
-          "en": ""
-        },
-        "oldPrice": {
-          "fa": "",
-          "en": ""
-        },
-        "image": "media/img-mxgfgvzbey6x.webp",
-        "payLink": "",
-        "available": true,
-        "featured": false,
-        "id": "smxgfgfqpbul0",
-        "file": {
-          "path": "media/locked/f-mxgfiiwhf9sc.bin",
-          "iv": "MkPU6sprh5SsJIC7",
-          "name": "Contractor_signing_paper_at_desk_2f776b12_2K.jpg",
-          "size": 570872,
-          "type": "image/jpeg"
-        },
-        "codes": [
-          {
-            "id": "0072b36d800cf001d55b8c17",
-            "iv": "d7ZyJZTbDwnyKKu9",
-            "w": "k/fa8b9tgL6vkfJm6YN6cilevwcwx0WLiObO6lS/7LACWcgFHLWLWgi6IyvsA7QT"
-          },
-          {
-            "id": "ba99287b2800fab23e7f8013",
-            "iv": "e1OvVQ3HQWgsr6jm",
-            "w": "/KdZWmfbJng1KFygCkHXWE5lqoggy/8hyBg6e/4iAOk8QkzprJZsoNLGq+T1iGw8"
-          }
-        ]
-      }
-    ],
+    "enabled": false,
+    "products": [],
     "title": {
-      "fa": "پریست",
+      "fa": "",
       "en": ""
     },
     "lead": {
-      "fa": "عالی",
+      "fa": "",
       "en": ""
     }
   },
@@ -596,7 +552,7 @@
       "iv": "0rueZqyHduIAJ2+0",
       "w": "ZzlxNuosUwNgFLvFFBVMVB3VxcXUlI15JiA+iGTXFL/kRPKtuPEEVOEnLZjNJMlI"
     },
-    "iv": "FyeTeZDNsYuNJChm",
-    "data": "tTsbPTn5vQ5/YA/r0OunCmvpAhq40si0BX5NoWLKZh6W6yrdnJAOl3r6PWcUlIP0KeGaGrtGbYMTRmMcLfLgJRI8jK93a4k1DPhTcJlf9/Qpucs8iR+4L8bEjQHrkQUyGK1PimK0+soCSPzRWz+HmdUVsaKARJY4WNp3L/K66MEI7sh5kGq1CMgsZBCDk/0WoBPyIdFW9bK7xgQLgUUJsNCHWmck72Q+ETnctGy9Qqrss+63hYkTvwWSWwAef+WvhbUhtnGRLt/xw2MSN+UE4aNP5ejNAhkVRmIzXpfjyjMzXC9KFdaaZK7D+jwAcZsBx44HGIoy43xOh63gUzVZW8yWLO2J379j0A2n0ILsMxeIazIB3qfbv9KVCgScq4V5TEyBJFjKKI6GVbdANSCc8Kj0Ye7rI1uaUlhQtA1hB98wLUwyhY4xDIcVi+lUW/i8iJsgGU1+1VpEaNp/MAU5g2KV1Pns6gy/cPmf8tDe9624Mf4+9B/6tpr5WCsBwSW6/AeGSC/7SKVpx83LxbzYQP9I8+/VoglMfy6Na5E2Q7thU4dozJvOlgkhYIfjLm550hiXFo+Hscz+EVg52Tj4OjiiSg1ZiQaDgZ59ppxUWCc+wJk2+5q+gmBgpcZmQbZRLX3UaFddwF2SQhJBP82KF6uJC6QGewSoglZMSiZSU3cfyqW5Uwzy7q3A8Tzpthw5p2OoVQ/QIwE8AYIDzEPtvAJ/2z+0RIYBl8NSy6IOBn/NewgZKUOEHmZL4hg6dy63VIkvx9yI8xG3QrlV/UcGYN9aMmnOL80055uBfNKUOc7epAGZosC4izUuNine+toHI2xxWhx5nLYu8VNm7grx2gUxba78v4AST+U4QmW5Rt0c1EcJPLUqIaIe8w1bzZ5rRp0axrcRHGNU4i/4TACbHz+C4Gkp4Sx/ltmmkklt8IZnPEOm49K1Cb4KV/DUDRIbXaYdQ7d8G09q5GoxQg/kK3a4CMP0AeMX"
+    "iv": "45RI3gUJS//7U9yn",
+    "data": "ugIMLkhIAtqX7/U74AjLX9xXfnFVEP0auqoqDsYCtfbCvTU42n22Gu11CzBnWm9ylwEMLXZXUCrBiDKYHC6KDTzmjpzEPZMEXIbb+nQ04KmGQmWRBqhkMeDVR2iLhk5mPuZRERXDkBFkZcvVHsHQt4ADqVByzf+OAGIUhuCArwp1hXzdymr3ClG9WTtikoZuF2kSUyNHOEYzUePmFLz8wbDA3+K19ui89/sx+AtJbjsu2Mri/hqldpmM+zisqac9e04cB3M3EtefxOuTQJvAV2sYlR60HMdjC3rRM590kJjNIGu0MJIc/XyTG+IEy679xQaBeQwqfMQ7AsZENACYXOhYAjOYWMQiXu58E1PZxVtRJSQ25J/0ZU/zx19IYkJsOzCjF/fGRB4XB78N0zBFxkugRkyfR+EO2F66iaK7O/g1SD9XGy4yPjhSa7qVY/vVipNhI2aTtevIvIDoHvfDR4aEdOMlW0vRc53VVQWgYm7eM8yNcmrhM208jew40VEhvv/WcGJhO1pxNSs4EZbXMO7H1GTmQC0R05C1WalXd/L4C6eyeZCSmM3s9ld/WRjVgp33IuaQuhjxeFrd7uFN9uDioMFCbM8gIlgmzzDszhEwH3h/2J70ybXQY1QOF/OyKEMl4mmVjixl1yA+mWxOTQZOFO13KFGUZbtAcdW5QJddOL/5JCwuBLzwAghuXaEPpBHGjkU47E1FL2l5RA3Nh3ammL2pJbre7d5vvRpXJyiAyXB/G1M7j96TtKnGspXi67nwr2HPy/ElJX7jNOYoSG8V8O/bSj+4X1QeppBqmKue0yeelP5wv2GfAn2KvCNC/pfzcr33ho3pbfuREuSrgntw5i7qC7YlFQ=="
   }
 }
