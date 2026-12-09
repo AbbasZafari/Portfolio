@@ -567,10 +567,10 @@
   "custom": [
     {
       "enabled": true,
-      "langs": "en",
-      "look": "list",
+      "langs": "both",
+      "look": "gallery",
       "title": {
-        "fa": "همکاری",
+        "fa": "fghfgh",
         "en": ""
       },
       "lead": {
@@ -594,7 +594,7 @@
             "fa": "",
             "en": ""
           },
-          "langs": "en",
+          "langs": "both",
           "id": "cmxge0qp07t0r"
         }
       ],
