@@ -12,7 +12,7 @@
     "accent": "#ff3d2e",
     "defaultLang": "fa",
     "formKey": "",
-    "available": false,
+    "available": true,
     "availableText": {
       "fa": "پذیرش پروژه جدید",
       "en": "Taking new projects"
