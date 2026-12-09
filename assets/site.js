@@ -41,10 +41,10 @@ function socialLinks() {
   for (const k of Object.keys(SOC)) {
     let v = String(s[k] || '').trim(); if (!v) continue;
     let href = '', shown = v;
-    if (k === 'email') { if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v)) continue; href = 'mailto:' + v; }
+    if (k === 'email') { if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v)) continue; if (/@example\.(com|org)$/i.test(v)) continue; href = 'mailto:' + v; }
     else if (k === 'phone') { const d = v.replace(/[^\d+]/g, ''); if (d.length < 6) continue; href = 'tel:' + d; }
     else if (k === 'whatsapp' && !/^https:/.test(v)) { const d = v.replace(/\D/g, ''); if (d.length < 6) continue; href = 'https://wa.me/' + d; }
-    else { href = safeUrl(v); if (!href) continue; shown = href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''); }
+    else { href = safeUrl(v); if (!href) continue; try { const u = new URL(href); if (u.pathname.replace(/[/@]/g, '') === '' && !u.search) continue; } catch { continue; } shown = href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''); }
     out.push({ k, href, shown });
   }
   return out;
