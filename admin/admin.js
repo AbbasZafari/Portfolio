@@ -113,6 +113,29 @@ function logout(msg) {
 }
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
+/* keep the page head (title, preview text, header name) in step with content, so it shows right before content.json loads and in link previews */
+const attrEsc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function headHtml(html) {
+  const st = C.settings || {}, name = t(st.siteName, 'fa') || t(st.siteName, 'en'), role = t(st.role, 'fa') || t(st.role, 'en');
+  const title = attrEsc(role ? `${name} | ${role}` : name);
+  const desc = attrEsc([role, 'نمونه‌کارهای تدوین ریلز اینستاگرام، ویدیوی یوتیوب، تامنیل و کاور'].filter(Boolean).join(' — '));
+  const img = st.avatar && /^media\//.test(st.avatar) ? attrEsc(new URL(st.avatar, siteUrl()).href) : '';
+  let h = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`)
+    .replace(/(<b id="brand">)[^<]*(<\/b>)/, `$1${attrEsc(name)}$2`)
+    .replace(/\n?<meta property="og:image" content="[^"]*">/, '');
+  if (img) h = h.replace(/(<meta property="og:description" content="[^"]*">)/, `$1\n<meta property="og:image" content="${img}">`);
+  return h;
+}
+async function syncHead() {
+  const r = await gapi(repoPath('index.html') + '?ref=' + encodeURIComponent(gh.branch), { cache: 'no-store' });
+  if (!r.ok) return;
+  const j = await r.json(), old = unb64utf8(j.content), next = headHtml(old);
+  if (next !== old) await putFile('index.html', b64utf8(next), 'به‌روزرسانی نام و عنوان سایت', j.sha);
+}
+
 /* ---------- save ---------- */
 async function save() {
   const btn = $('#save'); btn.disabled = true;
@@ -126,6 +149,7 @@ async function save() {
       const j = await putFile('content.json', b64utf8(JSON.stringify(C, null, 2)), 'به‌روزرسانی محتوا از پنل مدیریت', sha)
         .catch(e => { if (e.status === 409) throw new Error('محتوای سایت در جای دیگری تغییر کرده. صفحه را دوباره باز کنید.'); throw e; });
       sha = j.content.sha; setDirty(false);
+      try { await syncHead(); } catch {}
       const used = JSON.stringify(C);
       for (const p of [...pendingDelete]) { if (!used.includes(p)) { try { await deleteFile(p); } catch {} } pendingDelete.delete(p); }
       toast('منتشر شد. حدود یک تا دو دقیقه بعد روی سایت دیده می‌شود.');
