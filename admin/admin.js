@@ -444,6 +444,8 @@ function paneCrm() {
   const passCard = needPass ? `<div class="card hot-card"><h2>رمز تازه دفتر</h2><p class="mute">دفتر با کلید بازیابی باز شد. حالا یک رمز تازه بگذارید.</p>
     <label>رمز تازه (حداقل ۱۰ حرف)<input type="password" id="np1" dir="ltr" autocomplete="new-password"></label><label>تکرار رمز<input type="password" id="np2" dir="ltr" autocomplete="new-password"></label><button class="btn pri" type="button" data-act="passSet">ثبت رمز تازه</button></div>` : '';
   return `${recCard}${passCard}<p class="intro">اطلاعات این تب با رمز شما قفل است و فقط خودتان می‌بینید. برای هر خرید: مطمئن شوید پول رسیده، فروش را ثبت کنید و کد دانلود را برای خریدار بفرستید.</p>${res}
+  <div class="card"><h2>افزودن خریدار از روی پیام</h2><p class="hint">پیامی را که خریدار در تلگرام یا واتساپ فرستاده (یا ایمیل ثبت‌نام و سفارش) کامل کپی کنید و اینجا بچسبانید. نام، موبایل، ایمیل و محصول خودکار خوانده می‌شود، خریدار به دفتر اضافه می‌شود و فرم «ثبت فروش» پایین برایش پر می‌شود.</p>
+    <textarea id="imp" rows="5" placeholder="پیام خریدار را اینجا بچسبانید…"></textarea><button class="btn pri" type="button" data-act="impMsg">خواندن و افزودن به دفتر</button></div>
   <div class="card"><h2>ثبت فروش و ساخت کد دانلود</h2>
     ${sellable.length ? `<label>محصول<select id="o-p">${sellable.map(p => `<option value="${esc(p.id)}">${esc(t(p.title, 'fa') || 'بدون نام')}</option>`).join('')}</select></label>
     <label>خریدار<select id="o-c"><option value="">+ خریدار جدید (پایین بنویسید)</option>${vault.customers.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.phone ? ' · ' + esc(c.phone) : ''}</option>`).join('')}</select></label>
@@ -533,6 +535,26 @@ const ACTS = {
   showMsg(b) { lastCode = b.dataset.o; render(); scrollTo({ top: 0, behavior: 'smooth' }); },
   copyMsg(b) { const el = $('#msg-' + b.dataset.o); try { navigator.clipboard.writeText(el.value).then(() => toast('پیام کپی شد.'), () => { el.select(); toast('پیام را انتخاب و کپی کنید.'); }); } catch { el.select(); } },
   async revoke(b) { const o = vault.orders.find(x => x.id === b.dataset.o); if (!o || !await ask('باطل کردن کد', `کد ${o.code} باطل شود؟ بعد از انتشار، دیگر با این کد فایل دانلود نمی‌شود.`, 'بله، باطل کن')) return; const pr = prodById(o.pid); if (pr) pr.codes = (pr.codes || []).filter(x => x.id !== o.codeId); o.revoked = true; if (lastCode === o.id) lastCode = null; await vaultSeal(); render(); toast('کد باطل شد. «ذخیره و انتشار» را بزنید.'); },
+  impMsg() {
+    const raw = $('#imp').value; if (!raw.trim()) return toast('اول پیام خریدار را بچسبانید.', true);
+    const tx = raw.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+    const field = re => { const m = tx.match(re); return m ? m[1].trim() : ''; };
+    let ph = (tx.replace(/[\s-]/g, '').match(/(?:\+?98|0)?9\d{9}/) || [''])[0]; if (ph) ph = '0' + ph.slice(-10);
+    const em = (tx.match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [''])[0];
+    const name = field(/^\s*(?:نام|name|from_name)\s*[:：]\s*(.+)$/im);
+    const prod = field(/«([^»]+)»/) || field(/^\s*(?:محصول|product)\s*[:：]\s*(.+)$/im);
+    if (!ph && !em && !name) return toast('در این پیام نام، موبایل یا ایمیلی پیدا نشد. مشخصات را دستی در فرم پایین بنویسید.', true);
+    let c = vault.customers.find(x => (ph && x.phone && x.phone.replace(/\D/g, '').slice(-10) === ph.slice(-10)) || (em && x.email && x.email.toLowerCase() === em.toLowerCase()));
+    const isNew = !c;
+    if (!c) { c = { id: uid('u'), name: '', phone: '', email: '', source: 'ثبت‌نام سایت', note: '', created: today() }; vault.customers.push(c); }
+    c.name ||= name || 'بدون نام'; c.phone ||= ph; c.email ||= em; if (prod && !c.note.includes(prod)) c.note = (c.note ? c.note + '\n' : '') + 'درخواست خرید: ' + prod + ' (' + today() + ')';
+    sealSoon(); render();
+    const oc = $('#o-c'); if (oc) oc.value = c.id;
+    const op = $('#o-p'); if (op && prod) { const o = [...op.options].find(x => x.textContent.trim() === prod.trim()); if (o) op.value = o.value; }
+    const om = $('#o-m'); if (om) om.value = /واتساپ|whatsapp|wa\.me/i.test(raw) ? 'whatsapp' : /تلگرام|telegram/i.test(raw) ? 'telegram' : om.value;
+    toast((isNew ? 'خریدار به دفتر اضافه شد: ' : 'خریدار از قبل در دفتر بود: ') + c.name + (oc ? '. اگر پول رسیده، «ثبت فروش» را بزنید.' : '.'));
+    (oc || $('#imp'))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  },
   custAdd() { vault.customers.push({ id: uid('u'), name: '', phone: '', email: '', source: '', note: '', created: today() }); sealSoon(); render(); },
   async custDel(b) { const c = vault.customers[+b.dataset.i]; if (vault.orders.some(o => o.cid === c.id)) return toast('این مخاطب سفارش دارد و حذف نمی‌شود.', true); if (!await ask('حذف مخاطب', `«${c.name || 'بدون نام'}» حذف شود؟`)) return; vault.customers.splice(+b.dataset.i, 1); sealSoon(); render(); },
   csv() { const rows = [['نام', 'موبایل', 'ایمیل', 'منبع', 'یادداشت', 'تعداد خرید', 'تاریخ ثبت'], ...vault.customers.map(c => [c.name, c.phone, c.email, c.source, c.note, vault.orders.filter(o => o.cid === c.id).length, c.created]), [], ['تاریخ', 'خریدار', 'محصول', 'روش پرداخت', 'مبلغ', 'کد', 'وضعیت'], ...vault.orders.map(o => [o.date, custName(o.cid), t(prodById(o.pid)?.title, 'fa'), METHODS.find(m => m[0] === o.method)?.[1], o.amount, o.code, o.revoked ? 'باطل' : 'فعال'])];
