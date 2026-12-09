@@ -2,8 +2,8 @@
 const { esc, safeUrl, safeColor, ratioOf, t, poster, embedOf } = PF;
 const $ = s => document.querySelector(s);
 const UI = {
-  fa: { getFile: 'دریافت فایل با کد', haveCode: 'کد دانلود دارم', getT: 'دریافت فایل خریداری‌شده', getL: 'کدی را که بعد از پرداخت برایتان فرستاده شده وارد کنید.', codePh: 'مثلاً ABCD-EFGH-JKLM', getBtn: 'دانلود فایل', getting: 'در حال آماده‌سازی فایل… (صفحه را نبندید)', badCode: 'این کد درست نیست یا باطل شده. اگر مطمئنید، به فروشنده پیام بدهید.', gotIt: 'دانلود شروع شد: ', getErr: 'دانلود ناموفق بود. اتصال اینترنت را بررسی و دوباره امتحان کنید.', soon: 'به‌زودی مطالب این بخش اضافه می‌شود.', more: 'مشاهده', shop: 'فروشگاه', shopLead: 'فایل‌ها و پکیج‌های آماده؛ خرید آنلاین یا سفارش با یک پیام.', digital: 'فایل دیجیتال', service: 'پکیج خدمات', buy: 'خرید آنلاین', orderWa: 'سفارش در واتساپ', orderTg: 'سفارش در تلگرام', ask: 'سفارش و سؤال', soldOut: 'فعلاً موجود نیست', noProd: 'به‌زودی محصولات اینجا اضافه می‌شوند.', waMsg: 'سلام، برای خرید «{p}» پیام می‌دهم.', home: 'خانه', work: 'نمونه‌کارها', services: 'خدمات', about: 'درباره من', contact: 'تماس', seeWork: 'دیدن نمونه‌کارها', back: 'همه نمونه‌کارها', brief: 'بریف و چالش', did: 'کاری که کردم', outcome: 'نتیجه', details: 'مشخصات پروژه', cat: 'دسته', year: 'سال', share: 'کپی لینک این پروژه', copied: 'لینک کپی شد', copyFail: 'کپی نشد؛ لینک را از نوار آدرس بردارید', gallery: 'تصاویر بیشتر', prevP: 'پروژه قبلی', nextP: 'پروژه بعدی', similar: 'یک پروژه مثل این می‌خواهید؟', showreel: 'شوریل', quick: 'تماس سریع', notFound: 'این پروژه پیدا نشد.', workLead: 'کارها را بر اساس نوع ببینید؛ روی هر کار بزنید تا بزرگ شود یا پخش شود.', order: 'سفارش پروژه', reel: 'پخش شوریل', featured: 'کارهای منتخب', all: 'همه', items: 'نمونه', allWork: 'همه نمونه‌کارها', byCat: 'نمونه‌کارها به تفکیک', svcTitle: 'خدمات', svcLead: 'از ایده تا خروجی آماده انتشار، کنار شما هستم.', pk: 'پکیج‌ها', proc: 'مراحل کار', faq: 'سؤالات پرتکرار', tools: 'ابزارها', skills: 'مهارت‌ها', said: 'نظر مشتری‌ها', clients: 'همکاری با', ctaT: 'پروژه بعدی‌تان را با هم تدوین کنیم؟', ctaB: 'شروع گفت‌وگو', cTitle: 'بیایید حرف بزنیم', cText: 'درباره پروژه‌تان بنویسید؛ معمولاً همان روز جواب می‌دهم.', name: 'نام شما', reply: 'ایمیل یا شماره تماس', type: 'نوع پروژه', other: 'سایر', message: 'توضیح پروژه', send: 'ارسال پیام', sending: 'در حال ارسال…', sent: 'پیام شما رسید. به‌زودی جواب می‌دهم.', fail: 'ارسال نشد. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', noForm: 'فرم تماس هنوز فعال نشده است. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', need: 'لطفاً نام، راه ارتباطی و توضیح را بنویسید.', open: 'مشاهده در صفحه اصلی', none: 'هنوز نمونه‌کاری در این دسته نیست.', rights: 'همه حقوق محفوظ است.', direct: 'راه‌های ارتباطی', clips: 'کلیپ', sample: 'محتوای این سایت نمونه است و از پنل مدیریت عوض می‌شود.', before: 'قبل', after: 'بعد', ba: 'قبل / بعد', prev: 'قبلی', next: 'بعدی', playPause: 'پخش / توقف', program: 'مانیتور' },
-  en: { getFile: 'Get file with code', haveCode: 'I have a download code', getT: 'Get your purchased file', getL: 'Enter the code you received after payment.', codePh: 'e.g. ABCD-EFGH-JKLM', getBtn: 'Download file', getting: 'Preparing your file… (keep this page open)', badCode: 'This code is not valid or has been cancelled. If you are sure, message the seller.', gotIt: 'Download started: ', getErr: 'Download failed. Check your connection and try again.', soon: 'Content is coming soon.', more: 'View', shop: 'Shop', shopLead: 'Ready-made files and packages; buy online or order with one message.', digital: 'Digital file', service: 'Service package', buy: 'Buy online', orderWa: 'Order on WhatsApp', orderTg: 'Order on Telegram', ask: 'Order / ask', soldOut: 'Currently unavailable', noProd: 'Products are coming soon.', waMsg: 'Hi, I would like to buy “{p}”.', home: 'Home', work: 'Work', services: 'Services', about: 'About', contact: 'Contact', seeWork: 'See my work', back: 'All work', brief: 'Brief & challenge', did: 'What I did', outcome: 'Result', details: 'Project details', cat: 'Category', year: 'Year', share: 'Copy link to this project', copied: 'Link copied', copyFail: 'Could not copy; use the address bar', gallery: 'More images', prevP: 'Previous project', nextP: 'Next project', similar: 'Want a project like this?', showreel: 'Showreel', quick: 'Quick contact', notFound: 'Project not found.', workLead: 'Browse by type; tap any piece to open or play it.', order: 'Start a project', reel: 'Play showreel', featured: 'Selected work', all: 'All', items: 'pieces', allWork: 'All work', byCat: 'Work by category', svcTitle: 'Services', svcLead: 'From idea to a ready-to-post export, I have you covered.', pk: 'Packages', proc: 'How I work', faq: 'FAQ', tools: 'Tools', skills: 'Skills', said: 'What clients say', clients: 'Worked with', ctaT: 'Shall we cut your next project together?', ctaB: 'Get in touch', cTitle: "Let's talk", cText: 'Tell me about your project; I usually reply the same day.', name: 'Your name', reply: 'Email or phone', type: 'Project type', other: 'Other', message: 'About the project', send: 'Send message', sending: 'Sending…', sent: 'Message received. I will reply soon.', fail: 'Could not send. Please use the contact links beside the form.', noForm: 'The contact form is not set up yet. Please use the contact links beside the form.', need: 'Please fill in your name, a way to reply and the message.', open: 'View original', none: 'No work in this category yet.', rights: 'All rights reserved.', direct: 'Direct contact', clips: 'clips', sample: 'This site shows sample content, editable from the admin panel.', before: 'Before', after: 'After', ba: 'Before / after', prev: 'Previous', next: 'Next', playPause: 'Play / pause', program: 'Program' }
+  fa: { accIn: 'ورود / ثبت‌نام', accOut: 'خروج', accHi: 'حساب شما: ', signT: 'ثبت‌نام', logT: 'ورود', authL: 'برای خرید، اول ثبت‌نام کنید یا وارد شوید. بعد از ورود به همین محصول برمی‌گردید.', fName: 'نام و نام خانوادگی', fPhone: 'شماره موبایل', fEmail: 'ایمیل (اختیاری)', fPass: 'رمز (حداقل ۶ حرف)', fPass2: 'تکرار رمز', signBtn: 'ثبت‌نام', logBtn: 'ورود', haveAcc: 'حساب دارید؟ وارد شوید', noAcc: 'حساب ندارید؟ ثبت‌نام کنید', signOk: 'ثبت‌نام انجام شد. حالا با شماره موبایل و رمزتان وارد شوید.', badPhone: 'شماره موبایل درست نیست.', shortPass: 'رمز باید حداقل ۶ حرف باشد.', passMis: 'دو رمز یکی نیستند.', needName: 'نام را بنویسید.', exists: 'این شماره قبلاً ثبت‌نام کرده است. وارد شوید.', noUser: 'این شماره روی این دستگاه ثبت‌نام نشده. اگر روی دستگاه دیگری ثبت‌نام کرده‌اید، اینجا دوباره ثبت‌نام کنید.', badPass: 'رمز درست نیست.', logOk: 'وارد شدید. حالا روش خرید را انتخاب کنید.', accNote: 'حساب شما فقط روی همین دستگاه و مرورگر ذخیره می‌شود.', buyer: 'خریدار', getFile: 'دریافت فایل با کد', haveCode: 'کد دانلود دارم', getT: 'دریافت فایل خریداری‌شده', getL: 'کدی را که بعد از پرداخت برایتان فرستاده شده وارد کنید.', codePh: 'مثلاً ABCD-EFGH-JKLM', getBtn: 'دانلود فایل', getting: 'در حال آماده‌سازی فایل… (صفحه را نبندید)', badCode: 'این کد درست نیست یا باطل شده. اگر مطمئنید، به فروشنده پیام بدهید.', gotIt: 'دانلود شروع شد: ', getErr: 'دانلود ناموفق بود. اتصال اینترنت را بررسی و دوباره امتحان کنید.', soon: 'به‌زودی مطالب این بخش اضافه می‌شود.', more: 'مشاهده', shop: 'فروشگاه', shopLead: 'فایل‌ها و پکیج‌های آماده؛ خرید آنلاین یا سفارش با یک پیام.', digital: 'فایل دیجیتال', service: 'پکیج خدمات', buy: 'خرید آنلاین', orderWa: 'سفارش در واتساپ', orderTg: 'سفارش در تلگرام', ask: 'سفارش و سؤال', soldOut: 'فعلاً موجود نیست', noProd: 'به‌زودی محصولات اینجا اضافه می‌شوند.', waMsg: 'سلام، برای خرید «{p}» پیام می‌دهم.', home: 'خانه', work: 'نمونه‌کارها', services: 'خدمات', about: 'درباره من', contact: 'تماس', seeWork: 'دیدن نمونه‌کارها', back: 'همه نمونه‌کارها', brief: 'بریف و چالش', did: 'کاری که کردم', outcome: 'نتیجه', details: 'مشخصات پروژه', cat: 'دسته', year: 'سال', share: 'کپی لینک این پروژه', copied: 'لینک کپی شد', copyFail: 'کپی نشد؛ لینک را از نوار آدرس بردارید', gallery: 'تصاویر بیشتر', prevP: 'پروژه قبلی', nextP: 'پروژه بعدی', similar: 'یک پروژه مثل این می‌خواهید؟', showreel: 'شوریل', quick: 'تماس سریع', notFound: 'این پروژه پیدا نشد.', workLead: 'کارها را بر اساس نوع ببینید؛ روی هر کار بزنید تا بزرگ شود یا پخش شود.', order: 'سفارش پروژه', reel: 'پخش شوریل', featured: 'کارهای منتخب', all: 'همه', items: 'نمونه', allWork: 'همه نمونه‌کارها', byCat: 'نمونه‌کارها به تفکیک', svcTitle: 'خدمات', svcLead: 'از ایده تا خروجی آماده انتشار، کنار شما هستم.', pk: 'پکیج‌ها', proc: 'مراحل کار', faq: 'سؤالات پرتکرار', tools: 'ابزارها', skills: 'مهارت‌ها', said: 'نظر مشتری‌ها', clients: 'همکاری با', ctaT: 'پروژه بعدی‌تان را با هم تدوین کنیم؟', ctaB: 'شروع گفت‌وگو', cTitle: 'بیایید حرف بزنیم', cText: 'درباره پروژه‌تان بنویسید؛ معمولاً همان روز جواب می‌دهم.', name: 'نام شما', reply: 'ایمیل یا شماره تماس', type: 'نوع پروژه', other: 'سایر', message: 'توضیح پروژه', send: 'ارسال پیام', sending: 'در حال ارسال…', sent: 'پیام شما رسید. به‌زودی جواب می‌دهم.', fail: 'ارسال نشد. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', noForm: 'فرم تماس هنوز فعال نشده است. لطفاً از راه‌های ارتباطی کنار فرم پیام بدهید.', need: 'لطفاً نام، راه ارتباطی و توضیح را بنویسید.', open: 'مشاهده در صفحه اصلی', none: 'هنوز نمونه‌کاری در این دسته نیست.', rights: 'همه حقوق محفوظ است.', direct: 'راه‌های ارتباطی', clips: 'کلیپ', sample: 'محتوای این سایت نمونه است و از پنل مدیریت عوض می‌شود.', before: 'قبل', after: 'بعد', ba: 'قبل / بعد', prev: 'قبلی', next: 'بعدی', playPause: 'پخش / توقف', program: 'مانیتور' },
+  en: { accIn: 'Log in / Sign up', accOut: 'Log out', accHi: 'Account: ', signT: 'Sign up', logT: 'Log in', authL: 'To buy, sign up or log in first. You will come back to this product afterwards.', fName: 'Full name', fPhone: 'Mobile number', fEmail: 'Email (optional)', fPass: 'Password (at least 6 characters)', fPass2: 'Repeat password', signBtn: 'Sign up', logBtn: 'Log in', haveAcc: 'Have an account? Log in', noAcc: 'No account? Sign up', signOk: 'You are signed up. Now log in with your mobile number and password.', badPhone: 'The mobile number is not valid.', shortPass: 'The password must be at least 6 characters.', passMis: 'The two passwords do not match.', needName: 'Please write your name.', exists: 'This number is already signed up. Please log in.', noUser: 'This number is not signed up on this device. If you signed up on another device, sign up again here.', badPass: 'Wrong password.', logOk: 'You are logged in. Now choose how to buy.', accNote: 'Your account is saved on this device and browser only.', buyer: 'Buyer', getFile: 'Get file with code', haveCode: 'I have a download code', getT: 'Get your purchased file', getL: 'Enter the code you received after payment.', codePh: 'e.g. ABCD-EFGH-JKLM', getBtn: 'Download file', getting: 'Preparing your file… (keep this page open)', badCode: 'This code is not valid or has been cancelled. If you are sure, message the seller.', gotIt: 'Download started: ', getErr: 'Download failed. Check your connection and try again.', soon: 'Content is coming soon.', more: 'View', shop: 'Shop', shopLead: 'Ready-made files and packages; buy online or order with one message.', digital: 'Digital file', service: 'Service package', buy: 'Buy online', orderWa: 'Order on WhatsApp', orderTg: 'Order on Telegram', ask: 'Order / ask', soldOut: 'Currently unavailable', noProd: 'Products are coming soon.', waMsg: 'Hi, I would like to buy “{p}”.', home: 'Home', work: 'Work', services: 'Services', about: 'About', contact: 'Contact', seeWork: 'See my work', back: 'All work', brief: 'Brief & challenge', did: 'What I did', outcome: 'Result', details: 'Project details', cat: 'Category', year: 'Year', share: 'Copy link to this project', copied: 'Link copied', copyFail: 'Could not copy; use the address bar', gallery: 'More images', prevP: 'Previous project', nextP: 'Next project', similar: 'Want a project like this?', showreel: 'Showreel', quick: 'Quick contact', notFound: 'Project not found.', workLead: 'Browse by type; tap any piece to open or play it.', order: 'Start a project', reel: 'Play showreel', featured: 'Selected work', all: 'All', items: 'pieces', allWork: 'All work', byCat: 'Work by category', svcTitle: 'Services', svcLead: 'From idea to a ready-to-post export, I have you covered.', pk: 'Packages', proc: 'How I work', faq: 'FAQ', tools: 'Tools', skills: 'Skills', said: 'What clients say', clients: 'Worked with', ctaT: 'Shall we cut your next project together?', ctaB: 'Get in touch', cTitle: "Let's talk", cText: 'Tell me about your project; I usually reply the same day.', name: 'Your name', reply: 'Email or phone', type: 'Project type', other: 'Other', message: 'About the project', send: 'Send message', sending: 'Sending…', sent: 'Message received. I will reply soon.', fail: 'Could not send. Please use the contact links beside the form.', noForm: 'The contact form is not set up yet. Please use the contact links beside the form.', need: 'Please fill in your name, a way to reply and the message.', open: 'View original', none: 'No work in this category yet.', rights: 'All rights reserved.', direct: 'Direct contact', clips: 'clips', sample: 'This site shows sample content, editable from the admin panel.', before: 'Before', after: 'After', ba: 'Before / after', prev: 'Previous', next: 'Next', playPause: 'Play / pause', program: 'Program' }
 };
 const sv = b => `<svg viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
 const st = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
@@ -20,6 +20,7 @@ const ICONS = {
   phone: `<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A16 16 0 0 1 3 6a3 3 0 0 1 3-3z" ${st}/>`,
   chat: `<path d="M4 5h16v11H9l-5 4z" ${st}/>`,
   download: `<path d="M12 4v11M7 10l5 5 5-5M5 20h14" ${st}/>`,
+  user: `<circle cx="12" cy="8" r="4" ${st}/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" ${st}/>`,
   prev: '<path d="M6 5v14M19 5l-10 7 10 7z" fill="currentColor"/>', next: '<path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/>',
   play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/>'
 };
@@ -133,14 +134,14 @@ function orderLinks(name) {
   const s = C.social || {}, out = [];
   const sh = C.shop || {}, wa = sh.payWa === false ? '' : String(s.whatsapp || '').trim();
   if (wa) {
-    const msg = encodeURIComponent(L('waMsg').replace('{p}', name));
+    const me = acc.me(), msg = encodeURIComponent(L('waMsg').replace('{p}', name) + (me ? `\n${L('buyer')}: ${me.n} – ${me.ph}` : ''));
     if (/^https:/.test(wa)) { const u = safeUrl(wa); if (u) out.push(['whatsapp', u, L('orderWa')]); }
     else { const d = wa.replace(/\D/g, ''); if (d.length >= 6) out.push(['whatsapp', `https://wa.me/${d}?text=${msg}`, L('orderWa')]); }
   }
   const tg = sh.payTg === false ? '' : safeUrl(String(s.telegram || '').trim()); if (tg) out.push(['telegram', tg, L('orderTg')]);
   return out;
 }
-function product(pr) {
+function product(pr, i) {
   const title = t(pr.title, lang), desc = t(pr.desc, lang), price = money(t(pr.price, lang)), old = money(t(pr.oldPrice, lang));
   const kind = pr.type === 'service' ? 'service' : 'digital', off = pr.available === false;
   const img = safeUrl(pr.image) || poster({ id: title || 'p', title: pr.title }, { color: C.settings.accent }, lang, '1:1');
@@ -149,7 +150,7 @@ function product(pr) {
     (pay ? `<a class="btn pri" href="${esc(pay)}" target="_blank" rel="noopener noreferrer">${L('buy')}</a>` : '') +
     ord.map(([k, h, n], i) => `<a class="btn ${pay || i ? 'sec' : 'pri'}" href="${esc(h)}" target="_blank" rel="noopener noreferrer">${icon(k)}<span>${esc(n)}</span></a>`).join('') +
     (!pay && !ord.length ? `<a class="btn pri" href="#contact">${L('ask')}</a>` : '');
-  return `<article class="prod${pr.featured ? ' hot' : ''}${off ? ' off' : ''}"><div class="m"><img loading="lazy" src="${esc(img)}" alt=""><span class="tag">${L(kind)}</span></div>
+  return `<article class="prod${pr.featured ? ' hot' : ''}${off ? ' off' : ''}" data-pi="${C.shop.products.indexOf(pr)}"><div class="m"><img loading="lazy" src="${esc(img)}" alt=""><span class="tag">${L(kind)}</span></div>
     <div class="b"><h3>${esc(title)}</h3>${desc ? `<p>${esc(desc)}</p>` : ''}${price ? `<p class="price">${esc(price)}${old ? ` <s>${esc(old)}</s>` : ''}</p>` : ''}<div class="acts">${acts}${getb}</div></div></article>`;
 }
 /* ---------- buyer download with a code ---------- */
@@ -174,6 +175,55 @@ function openGet() {
     btn.disabled = false;
   });
 }
+/* ---------- buyer sign-up / log-in (saved in this browser; details are emailed to the owner) ---------- */
+const acc = {
+  on: () => C.shop?.signup !== false,
+  list() { try { return JSON.parse(localStorage.getItem('pf-acc') || '[]'); } catch { return []; } },
+  save(l) { try { localStorage.setItem('pf-acc', JSON.stringify(l)); } catch {} },
+  me() { let ph = ''; try { ph = localStorage.getItem('pf-me') || ''; } catch {} return ph ? acc.list().find(u => u.ph === ph) || null : null; },
+  phone(v) { const d = String(v || '').replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, ''); return d.length >= 10 && d.length <= 15 ? (d.startsWith('98') && d.length === 12 ? '0' + d.slice(2) : d.length === 10 && d[0] === '9' ? '0' + d : d) : ''; },
+  async hash(pw, salt) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pf-acc:' + salt + ':' + pw)); return PF.lock.b64e(new Uint8Array(b)); },
+  tell(subject, fields) {
+    const key = String(C.settings.formKey || '').trim(); if (!/^[\w-]{20,60}$/.test(key)) return;
+    try { fetch('https://api.web3forms.com/submit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: key, subject, from_name: fields.name || 'Shop', ...fields, botcheck: false }) }).catch(() => {}); } catch {}
+  }
+};
+let accNext = -1;
+const accBar = () => { if (!acc.on()) return ''; const me = acc.me(); return me ? `<span class="acc-bar">${icon('user')}<span>${L('accHi')}<b>${esc(me.n)}</b></span><button class="lnk" type="button" data-acc="out">${L('accOut')}</button></span>` : `<button class="btn sec" type="button" data-acc="in">${icon('user')}<span>${L('accIn')}</span></button>`; };
+function openAuth(mode, next = -1, note = '') {
+  accNext = next;
+  const sign = mode !== 'login', f = (id, lab, type = 'text', extra = '') => `<label>${lab}<input id="${id}" type="${type}" ${extra}></label>`;
+  showLb(`<form class="getbox authbox" id="authf" novalidate><h2 class="d">${L(sign ? 'signT' : 'logT')}</h2><p class="mute">${L('authL')}</p>
+    ${sign ? f('au-n', L('fName'), 'text', 'autocomplete="name" maxlength="80" required') : ''}
+    ${f('au-p', L('fPhone'), 'tel', 'dir="ltr" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="09xxxxxxxxx"')}
+    ${sign ? f('au-e', L('fEmail'), 'email', 'dir="ltr" autocomplete="email" maxlength="120"') : ''}
+    ${f('au-w', L('fPass'), 'password', `dir="ltr" autocomplete="${sign ? 'new-password' : 'current-password'}" maxlength="100" required`)}
+    ${sign ? f('au-w2', L('fPass2'), 'password', 'dir="ltr" autocomplete="new-password" maxlength="100" required') : ''}
+    <button class="btn pri" type="submit">${L(sign ? 'signBtn' : 'logBtn')}</button>
+    <p class="get-msg${note ? ' ok' : ''}" id="au-msg" role="status">${esc(note)}</p>
+    <button class="lnk" type="button" data-acc="${sign ? 'login' : 'signup'}">${L(sign ? 'haveAcc' : 'noAcc')}</button><p class="hint">${L('accNote')}</p></form>`, '');
+  setTimeout(() => $(sign ? '#au-n' : (note ? '#au-w' : '#au-p'))?.focus(), 50);
+  $('#authf').addEventListener('submit', async e => {
+    e.preventDefault(); const v = id => ($(id)?.value || '').trim(), m = $('#au-msg'), bad = k => { m.className = 'get-msg err'; m.textContent = L(k); };
+    const ph = acc.phone(v('#au-p')), pw = $('#au-w').value, l = acc.list();
+    if (sign) {
+      if (!v('#au-n')) return bad('needName'); if (!ph) return bad('badPhone'); if (pw.length < 6) return bad('shortPass'); if (pw !== $('#au-w2').value) return bad('passMis');
+      if (l.some(u => u.ph === ph)) { openAuth('login', accNext, L('exists')); $('#au-p').value = ph; return; }
+      const salt = PF.lock.b64e(crypto.getRandomValues(new Uint8Array(12)));
+      l.push({ n: v('#au-n').slice(0, 80), ph, em: v('#au-e').slice(0, 120), s: salt, h: await acc.hash(pw, salt), t: new Date().toISOString().slice(0, 10) }); acc.save(l);
+      acc.tell('ثبت‌نام مشتری جدید / New sign-up', { name: v('#au-n'), phone: ph, email: v('#au-e') || '-', date: new Date().toLocaleString('fa-IR') });
+      openAuth('login', accNext, L('signOk')); $('#au-p').value = ph; $('#au-w').focus(); return;
+    }
+    if (!ph) return bad('badPhone');
+    const u = l.find(x => x.ph === ph); if (!u) return bad('noUser');
+    if (await acc.hash(pw, u.s) !== u.h) return bad('badPass');
+    try { localStorage.setItem('pf-me', ph); } catch {}
+    const back = accNext; closeLb();
+    if (location.hash !== '#shop') location.hash = 'shop'; else route();
+    setTimeout(() => { const el = back >= 0 && document.querySelector(`.prod[data-pi="${back}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2600); } toast(L('logOk')); }, 120);
+  });
+}
+function toast(txt) { let t0 = $('#toast'); if (!t0) { t0 = document.createElement('div'); t0.id = 'toast'; t0.setAttribute('role', 'status'); document.body.append(t0); } t0.textContent = txt; t0.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t0.classList.remove('on'), 4000); }
 function viewShop() {
   const all = (C.shop?.products || []).filter(p => t(p.title, lang));
   const types = ['digital', 'service'].filter(k => all.some(p => (p.type === 'service' ? 'service' : 'digital') === k));
@@ -181,8 +231,8 @@ function viewShop() {
   const list = all.filter(p => sfilter === 'all' || (p.type === 'service' ? 'service' : 'digital') === sfilter);
   const chips = types.length > 1 ? `<div class="filters" role="group">${['all', ...types].map(k => `<button class="chip" type="button" data-sf="${k}" aria-pressed="${sfilter === k}"><i></i>${L(k)}<small>${num(k === 'all' ? all.length : all.filter(p => (p.type === 'service' ? 'service' : 'digital') === k).length)}</small></button>`).join('')}</div>` : '';
   return `<section class="band"><div class="wrap">
-    ${pageHead('SHOP', t(C.shop.title, lang) || L('shop'), t(C.shop.lead, lang) || L('shopLead'), (C0.shop?.products || []).some(p => p.file?.path) ? `<p style="margin-top:18px"><button class="btn sec getf" type="button">${icon('download')}<span>${L('haveCode')}</span></button></p>` : '')}
-    ${chips}${list.length ? `<div class="shop">${list.map(product).join('')}</div>` : `<p class="empty">${L('noProd')}</p>`}
+    ${pageHead('SHOP', t(C.shop.title, lang) || L('shop'), t(C.shop.lead, lang) || L('shopLead'), `<p class="shop-top">${(C0.shop?.products || []).some(p => p.file?.path) ? `<button class="btn sec getf" type="button">${icon('download')}<span>${L('haveCode')}</span></button>` : ''}${accBar()}</p>`)}
+    ${chips}${list.length ? `<div class="shop">${list.map(p => product(p)).join('')}</div>` : `<p class="empty">${L('noProd')}</p>`}
   </div></section>${ctaBand()}`;
 }
 
@@ -446,6 +496,14 @@ $('#app').addEventListener('click', e => {
   if (e.target.closest('#reel')) return openReel();
   const w = e.target.closest('.w'); if (w) { if (on('work')) location.hash = 'p-' + w.dataset.w; else openWork(w.dataset.w); return; }
   if (e.target.closest('.getf')) return openGet();
+  const buy = e.target.closest('.prod .acts a[target]');
+  if (buy && acc.on()) {
+    const pi = +buy.closest('.prod').dataset.pi, me = acc.me();
+    if (!me) { e.preventDefault(); return openAuth('signup', pi); }
+    const pr = C.shop.products[pi]; acc.tell('سفارش / Order: ' + t(pr?.title, 'fa'), { name: me.n, phone: me.ph, email: me.em || '-', product: t(pr?.title, lang), price: money(t(pr?.price, lang)) || '-', method: buy.textContent.trim() });
+    return;
+  }
+  const ac = e.target.closest('[data-acc]'); if (ac) { const k = ac.dataset.acc; if (k === 'out') { try { localStorage.removeItem('pf-me'); } catch {} route(); } else openAuth(k === 'login' ? 'login' : 'signup', -1); return; }
   const z = e.target.closest('.zoom'); if (z) return showLb(`<img src="${esc(z.dataset.img)}" alt="">`, '');
   const g = e.target.closest('.gal'); if (g) return showLb(`<img src="${esc(g.dataset.img)}" alt="">`, '');
   const sh = e.target.closest('#share'); if (sh) { const done = ok => { sh.textContent = L(ok ? 'copied' : 'copyFail'); setTimeout(() => sh.textContent = L('share'), 2500); }; try { navigator.clipboard.writeText(location.href).then(() => done(1), () => done(0)); } catch { done(0); } return; }
@@ -465,6 +523,7 @@ $('#app').addEventListener('pointerout', e => {
 });
 $('#nav').addEventListener('click', e => { if (e.target.closest('a[data-i=work]')) filter = 'all'; });
 $('#lb-x').addEventListener('click', closeLb);
+$('#lb').addEventListener('click', e => { const a = e.target.closest('[data-acc]'); if (a) openAuth(a.dataset.acc, accNext); });
 $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
 $('#lb').addEventListener('close', () => { $('#lb-media').innerHTML = ''; });
 $('#lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('pf-ui-lang', lang); } catch {} try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u); } } catch {} applyLang(); chrome(); route(); });
