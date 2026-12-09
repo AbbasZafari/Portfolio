@@ -92,13 +92,15 @@ async function loginGh(owner, repo, token) {
   if (!r.ok) throw new Error('اتصال به گیت‌هاب ناموفق بود (' + r.status + ').');
   const info = await r.json();
   if (info.permissions && !info.permissions.push) throw new Error('این حساب اجازه تغییر این مخزن را ندارد.');
+  // follow a renamed account or repository: GitHub answers with the current name
+  const [no, nr] = String(info.full_name || '').split('/'); if (no && nr && /^[\w.-]{1,100}$/.test(no) && /^[\w.-]{1,100}$/.test(nr)) { gh.owner = no; gh.repo = nr; }
   gh.branch = info.default_branch || 'main'; repoKB = info.size || 0;
   const f = await gapi(repoPath('content.json') + '?ref=' + encodeURIComponent(gh.branch));
   if (!f.ok) throw new Error('فایل content.json در مخزن پیدا نشد. فایل‌های سایت را کامل در مخزن بارگذاری کنید.');
   const fj = await f.json(); sha = fj.sha;
   C = JSON.parse(unb64utf8(fj.content));
   mode = 'gh';
-  try { sessionStorage.setItem('pf-gh', JSON.stringify(gh)); localStorage.setItem('pf-gh-repo', JSON.stringify({ owner, repo })); } catch {}
+  try { sessionStorage.setItem('pf-gh', JSON.stringify(gh)); localStorage.setItem('pf-gh-repo', JSON.stringify({ owner: gh.owner, repo: gh.repo })); } catch {}
 }
 
 /* ---------- session ---------- */
