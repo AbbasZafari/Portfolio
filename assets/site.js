@@ -354,7 +354,7 @@ $('#nav').addEventListener('click', e => { if (e.target.closest('a[data-i=work]'
 $('#lb-x').addEventListener('click', closeLb);
 $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
 $('#lb').addEventListener('close', () => { $('#lb-media').innerHTML = ''; });
-$('#lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('pf-lang', lang); } catch {} chrome(); route(); });
+$('#lang').addEventListener('click', () => { lang = lang === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('pf-ui-lang', lang); } catch {} try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u); } } catch {} chrome(); route(); });
 window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
 const T0 = performance.now();
@@ -365,8 +365,8 @@ const tcTick = () => { const s = (performance.now() - T0) / 1000, p = n => Strin
   if (!C) { $('#app').innerHTML = '<section class="band"><p class="loading">content.json not found</p></section>'; return; }
   for (const k of ['works', 'categories', 'services', 'packages', 'faq', 'testimonials', 'clients', 'stats', 'process']) C[k] ||= [];
   C.hero ||= {}; C.about ||= {}; C.social ||= {};
-  let saved = null; try { saved = localStorage.getItem('pf-lang'); } catch {}
-  const qLang = new URLSearchParams(location.search).get('lang'); if (qLang === 'en' || qLang === 'fa') { saved = qLang; try { localStorage.setItem('pf-lang', qLang); } catch {} }
+  let saved = null; try { localStorage.removeItem('pf-lang'); saved = localStorage.getItem('pf-ui-lang'); } catch {}
+  const qLang = new URLSearchParams(location.search).get('lang'); if (qLang === 'en' || qLang === 'fa') saved = qLang;
   lang = saved === 'en' || saved === 'fa' ? saved : (C.settings.defaultLang === 'en' ? 'en' : 'fa');
   chrome(); route();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tcTick);
