@@ -527,3 +527,6 @@ html[data-theme=paper] :is(.suite,.x-phone,.lb:not(:has(.getbox))),html[data-the
   .x-reel .x-in{padding-top:160px}
 }
 @media(prefers-reduced-motion:reduce){.x-marq>div,.x-bar::before{animation:none}}
+/* timecode sits in the far corner of the header (left in Persian, right in English) */
+.top .rec{order:10}.top .tc{order:11}
+@media(max-width:600px){.top .rec,.top .tc{order:2}}
