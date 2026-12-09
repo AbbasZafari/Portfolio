@@ -529,7 +529,40 @@
   ],
   "shop": {
     "enabled": false,
-    "products": [],
+    "products": [
+      {
+        "type": "digital",
+        "title": {
+          "fa": "بیبی",
+          "en": ""
+        },
+        "desc": {
+          "fa": "سیبیسب",
+          "en": ""
+        },
+        "price": {
+          "fa": "1800000",
+          "en": ""
+        },
+        "oldPrice": {
+          "fa": "",
+          "en": ""
+        },
+        "image": "media/img-mxgfgvzbey6x.webp",
+        "payLink": "",
+        "available": true,
+        "featured": false,
+        "id": "smxgfgfqpbul0",
+        "file": {
+          "path": "media/locked/f-mxgfiiwhf9sc.bin",
+          "iv": "MkPU6sprh5SsJIC7",
+          "name": "Contractor_signing_paper_at_desk_2f776b12_2K.jpg",
+          "size": 570872,
+          "type": "image/jpeg"
+        },
+        "codes": []
+      }
+    ],
     "title": {
       "fa": "پریست",
       "en": ""
@@ -539,5 +572,20 @@
       "en": ""
     }
   },
-  "custom": []
+  "custom": [],
+  "vault": {
+    "v": 2,
+    "salt": "8J8ho5mgG9rcv/3oOoj1Ow==",
+    "wp": {
+      "iv": "fPyd26Upo5xZlUQz",
+      "w": "PPqoux0Nf8eleV720IBt3UPYLvGLZZz8tQb+6d/OjR/vHRSEl+dxs06mrA1eKGEa"
+    },
+    "rsalt": "fnDx6AM+43GoY8hKeYcFHA==",
+    "wr": {
+      "iv": "0rueZqyHduIAJ2+0",
+      "w": "ZzlxNuosUwNgFLvFFBVMVB3VxcXUlI15JiA+iGTXFL/kRPKtuPEEVOEnLZjNJMlI"
+    },
+    "iv": "TC06tq7tqbkxQoy4",
+    "data": "si1FH7Yl76bmgorHL5+9i29PgEvGPF/7MKcRq2KSVfneJU5ZXTYWFCBqXz21GxdRr3xbHZoym0FGsc0oro3R9YPtKKVR3JxVFmR5qQKqY6/0vVOZ8TPbRwqEXgnP4ufkO/ua/aRtyuDLEJRctG5d0XL7ot6Xc0Vz3AJ3bkyc93h0eWA16no6tAKf9SL2toztoh8idMMxeefFHlZU/Bm0vrt5Rjd9ecC65oy4BFmWOyk1EeQXRxeWTSaJysk9ezFmUXy1/3Wi/JWJjEQFz/YOF1MApOg0eCe8URFZrBY="
+  }
 }
