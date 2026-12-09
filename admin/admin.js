@@ -12,7 +12,7 @@ const pendingDelete = new Set(); // media files to remove from the repo after th
 /* ---------- small helpers ---------- */
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function toast(msg, err) { const el = $('#toast'); el.textContent = msg; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, err ? 7000 : 3500); }
-function setDirty(v) { dirty = v; $('#dirty').hidden = !v; }
+function setDirty(v) { dirty = v; $('#dirty').hidden = !v; $('#save').classList.toggle('pulse', !!v); document.querySelectorAll('.savebar').forEach(b => b.classList.toggle('on', !!v)); }
 function getPath(o, p) { return p.split('.').reduce((a, k) => a?.[k], o); }
 function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const tgt = ks.reduce((a, k) => (a[k] ??= {}), o); tgt[last] = v; }
 const imgSrc = u => previews[u] || (u && u.startsWith('media/') ? '../' + u : safeUrl(u));
@@ -228,12 +228,13 @@ const TABS = {
 };
 let dlgOpen = null; // id of work open in the editor dialog
 function refreshCurrent() { if (dlgOpen) editWork(dlgOpen); else render(); }
+const saveBar = (txt = 'بعد از هر تغییر، این دکمه را بزنید تا روی سایت منتشر شود.') => `<div class="savebar${dirty ? ' on' : ''}"><button class="btn pri" type="button" data-act="save">ذخیره و انتشار</button><span class="hint">${txt}</span></div>`;
 function render() {
   $('#tabs').innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}><i></i>${n}</button>`).join('');
   $('#tab-title').textContent = TABS[tab][0];
-  $('#pane').innerHTML = TABS[tab][1]();
+  $('#pane').innerHTML = TABS[tab][1]() + (tab === 'backup' ? '' : saveBar());
   $('#mode').textContent = mode === 'gh' ? `متصل به ${gh.owner}/${gh.repo}` : 'حالت آزمایشی (فقط همین مرورگر)';
-  $('#save').textContent = mode === 'gh' ? 'ذخیره و انتشار' : 'ذخیره';
+  $('#save').textContent = mode === 'gh' ? 'ذخیره و انتشار' : 'ذخیره'; document.querySelectorAll('.savebar .btn').forEach(b => b.textContent = $('#save').textContent);
   $('#view-site').href = siteUrl();
 }
 const catName = id => t(C.categories.find(c => c.id === id)?.name, 'fa') || 'بدون دسته';
@@ -324,7 +325,7 @@ function paneShop() {
     bi('نام محصول', p + '.title') + bi('توضیحات', p + '.desc', true) + bi('قیمت (مثلاً ۲۹۰ هزار تومان)', p + '.price') + bi('قیمت قبل از تخفیف (اختیاری، خط می‌خورد)', p + '.oldPrice') +
     uploader('عکس محصول', p + '.image', 'image', 'مربعی بهتر است. اگر نگذارید، یک تصویر ساده با نام محصول ساخته می‌شود.') +
     `<label>لینک پرداخت آنلاین (اختیاری)<input data-p="${p}.payLink" dir="ltr" value="${esc(it.payLink || '')}" placeholder="https://zarinp.al/…"></label><p class="hint">لینک صفحه پرداخت محصول از زرین‌پال، آیدی‌پی، پی‌پینگ یا هر درگاه دیگر. باید با https:// شروع شود.</p>` +
-    `<div class="two"><label class="check"><input type="checkbox" data-p="${p}.available" ${it.available !== false ? 'checked' : ''}>موجود است</label><label class="check"><input type="checkbox" data-p="${p}.featured" ${it.featured ? 'checked' : ''}>محصول ویژه (برجسته)</label></div>`,
+    `<div class="two"><label class="check"><input type="checkbox" data-p="${p}.available" ${it.available !== false ? 'checked' : ''}>موجود است</label><label class="check"><input type="checkbox" data-p="${p}.featured" ${it.featured ? 'checked' : ''}>محصول ویژه (برجسته)</label></div>` + saveBar('محصول را که کامل کردید، این دکمه را بزنید.'),
     { type: 'digital', title: { fa: '', en: '' }, desc: { fa: '', en: '' }, price: { fa: '', en: '' }, oldPrice: { fa: '', en: '' }, image: '', payLink: '', available: true, featured: false });
 }
 function paneSocial() {
@@ -349,6 +350,7 @@ function paneBackup() {
 
 /* ---------- actions ---------- */
 const ACTS = {
+  save() { save(); },
   addWork() { const w = { before: '', result: { fa: '', en: '' }, brief: { fa: '', en: '' }, did: { fa: '', en: '' }, gallery: [], id: uid('w'), cat: wFilter !== 'all' ? wFilter : (C.categories[0]?.id || ''), type: 'image', featured: false, image: '', video: '', link: '', date: String(new Date().getFullYear()), title: { fa: '', en: '' }, desc: { fa: '', en: '' } }; C.works.unshift(w); setDirty(true); render(); editWork(w.id); },
   editWork(b) { editWork(C.works[+b.dataset.i].id); },
   async delWork(b) { const w = C.works[+b.dataset.i]; if (!await ask('حذف نمونه‌کار', `«${t(w.title, 'fa') || 'بدون عنوان'}» حذف شود؟ فایل‌هایش هم بعد از ذخیره پاک می‌شوند.`)) return; for (const f of [w.image, w.video, w.before, ...(w.gallery || [])]) if (f?.startsWith('media/')) pendingDelete.add(f); C.works.splice(+b.dataset.i, 1); setDirty(true); render(); },

@@ -118,3 +118,10 @@ input:disabled,button:disabled{opacity:.55}
 .gal-it img{width:130px;height:90px;object-fit:cover;border-radius:8px;background:#000}
 .gal-add{display:grid;place-items:center;width:130px;height:90px;border:1px dashed var(--line);border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px}
 .gal-add:hover{border-color:var(--acc);color:var(--ink)}
+
+.savebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px}
+.savebar.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.savebar .hint{flex:1;min-width:180px}
+#save.pulse{animation:svp 1.6s ease-in-out infinite}
+@keyframes svp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){#save.pulse{animation:none}}
