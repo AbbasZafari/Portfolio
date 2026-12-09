@@ -564,41 +564,5 @@
       "en": ""
     }
   },
-  "custom": [
-    {
-      "enabled": true,
-      "langs": "both",
-      "look": "gallery",
-      "title": {
-        "fa": "fghfgh",
-        "en": ""
-      },
-      "lead": {
-        "fa": "تلگرام",
-        "en": ""
-      },
-      "items": [
-        {
-          "title": {
-            "fa": "",
-            "en": "Co"
-          },
-          "text": {
-            "fa": "",
-            "en": "gsdgsdgsddg"
-          },
-          "image": "media/img-mxge2226clq0.webp",
-          "video": "",
-          "link": "",
-          "btn": {
-            "fa": "",
-            "en": ""
-          },
-          "langs": "both",
-          "id": "cmxge0qp07t0r"
-        }
-      ],
-      "id": "cmxgdzqx7sokz"
-    }
-  ]
+  "custom": []
 }
