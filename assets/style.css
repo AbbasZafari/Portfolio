@@ -378,3 +378,6 @@ p{margin:0}
 .prod .acts .btn{flex:1 1 auto;min-height:44px;padding:0 16px}
 .prod.off .m{filter:grayscale(1) brightness(.6)}
 .prod .so{color:var(--mute);font-family:var(--sub);font-weight:600}
+
+.prod .price,.pk .price{font-family:Vazirmatn,system-ui,sans-serif;font-weight:800;letter-spacing:0}
+.prod .price s{font-family:Vazirmatn,system-ui,sans-serif;font-weight:500}

@@ -80,6 +80,17 @@ function card(w) {
   return `<button class="w plain" ${attrs}><div class="m" style="aspect-ratio:${ratioOf(c.ratio)}"><img loading="lazy" src="${img}" alt="">${w.type === 'video' ? '<span class="vid"></span>' : ''}${ba}</div><div class="t"><h3>${title}</h3><p>${desc}</p>${res ? `<p class="res">${res}</p>` : ''}</div></button>`;
 }
 
+/* prices: group digits in threes, Persian digits in Persian, and add the currency when it is missing */
+function money(v) {
+  let x = String(v ?? '').trim(); if (!x) return '';
+  x = x.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  x = x.replace(/(\d)[,،٬.\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[,،٬.\s](?=\d{3}(?!\d))/g, '$1');
+  const hasNum = /\d/.test(x), hasCur = /تومان|ریال|toman|rial|irr|irt|usd|\$|€|dollar|eur/i.test(x);
+  x = x.replace(/\d+/g, n => Number(n).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US'));
+  if (hasNum && !hasCur) x += lang === 'fa' ? ' تومان' : ' Toman';
+  return x;
+}
+
 /* ---------- shop ---------- */
 let sfilter = 'all';
 const shopOn = () => !!C.shop?.enabled;
@@ -95,7 +106,7 @@ function orderLinks(name) {
   return out;
 }
 function product(pr) {
-  const title = t(pr.title, lang), desc = t(pr.desc, lang), price = t(pr.price, lang), old = t(pr.oldPrice, lang);
+  const title = t(pr.title, lang), desc = t(pr.desc, lang), price = money(t(pr.price, lang)), old = money(t(pr.oldPrice, lang));
   const kind = pr.type === 'service' ? 'service' : 'digital', off = pr.available === false;
   const img = safeUrl(pr.image) || poster({ id: title || 'p', title: pr.title }, { color: C.settings.accent }, lang, '1:1');
   const pay = C.shop.payOnline === false ? '' : safeUrl(pr.payLink), ord = orderLinks(title);
@@ -186,7 +197,7 @@ function viewServices() {
   return `<section class="band"><div class="wrap stack">
     <div>${pageHead('SERVICES', L('svcTitle'), L('svcLead'))}
     <div class="svc">${C.services.map((s, i) => `<article><span class="n">${num(i + 1)}</span><h3>${esc(t(s.title, lang))}</h3><p>${esc(t(s.text, lang))}</p></article>`).join('')}</div></div>
-    ${pk.length ? `<div>${marker(L('pk'))}<h2 class="d" style="margin-bottom:24px">${L('pk')}</h2><div class="pk">${pk.map(p => `<article class="${p.featured ? 'hot' : ''}"><h3>${esc(t(p.title, lang))}</h3><p class="price">${esc(t(p.price, lang))}</p><ul>${t(p.items, lang).split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn ${p.featured ? 'pri' : 'sec'}" href="#contact">${L('order')}</a></article>`).join('')}</div></div>` : ''}
+    ${pk.length ? `<div>${marker(L('pk'))}<h2 class="d" style="margin-bottom:24px">${L('pk')}</h2><div class="pk">${pk.map(p => `<article class="${p.featured ? 'hot' : ''}"><h3>${esc(t(p.title, lang))}</h3><p class="price">${esc(money(t(p.price, lang)))}</p><ul>${t(p.items, lang).split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn ${p.featured ? 'pri' : 'sec'}" href="#contact">${L('order')}</a></article>`).join('')}</div></div>` : ''}
     ${C.process?.length ? `<div class="proc"><h2 class="d">${L('proc')}</h2><ol>${C.process.map((p, i) => `<li><small dir="ltr">00:0${i}:00:00</small>${esc(t(p, lang))}</li>`).join('')}</ol></div>` : ''}
     ${fq.length ? `<div>${marker(L('faq'))}<h2 class="d" style="margin-bottom:24px">${L('faq')}</h2><div class="faq">${fq.map(x => `<details><summary>${esc(t(x.q, lang))}</summary><p>${esc(t(x.a, lang))}</p></details>`).join('')}</div></div>` : ''}
   </div></section>${ctaBand()}`;

@@ -322,7 +322,7 @@ function paneShop() {
   <h2 style="margin-top:12px">محصولات</h2>` +
   listPane('shop.products', s => t(s.title, 'fa') || 'محصول جدید', '+ افزودن محصول', (p, it) =>
     `<label>نوع محصول<select data-p="${p}.type"><option value="digital" ${it.type !== 'service' ? 'selected' : ''}>فایل دیجیتال (پریست، LUT، تمپلیت…)</option><option value="service" ${it.type === 'service' ? 'selected' : ''}>پکیج خدمات (تدوین، تامنیل…)</option></select></label>` +
-    bi('نام محصول', p + '.title') + bi('توضیحات', p + '.desc', true) + bi('قیمت (مثلاً ۲۹۰ هزار تومان)', p + '.price') + bi('قیمت قبل از تخفیف (اختیاری، خط می‌خورد)', p + '.oldPrice') +
+    bi('نام محصول', p + '.title') + bi('توضیحات', p + '.desc', true) + bi('قیمت به تومان (فقط عدد، مثلاً 340000)', p + '.price') + bi('قیمت قبل از تخفیف (اختیاری، خط می‌خورد)', p + '.oldPrice') + `<p class="hint">فقط عدد بنویسید. سایت خودش عدد را سه‌رقم‌سه‌رقم جدا می‌کند و «تومان» را اضافه می‌کند (مثلاً ۳۴۰٬۰۰۰ تومان).</p>` +
     uploader('عکس محصول', p + '.image', 'image', 'مربعی بهتر است. اگر نگذارید، یک تصویر ساده با نام محصول ساخته می‌شود.') +
     `<label>لینک پرداخت آنلاین (اختیاری)<input data-p="${p}.payLink" dir="ltr" value="${esc(it.payLink || '')}" placeholder="https://zarinp.al/…"></label><p class="hint">لینک صفحه پرداخت محصول از زرین‌پال، آیدی‌پی، پی‌پینگ یا هر درگاه دیگر. باید با https:// شروع شود.</p>` +
     `<div class="two"><label class="check"><input type="checkbox" data-p="${p}.available" ${it.available !== false ? 'checked' : ''}>موجود است</label><label class="check"><input type="checkbox" data-p="${p}.featured" ${it.featured ? 'checked' : ''}>محصول ویژه (برجسته)</label></div>` + saveBar('محصول را که کامل کردید، این دکمه را بزنید.'),
