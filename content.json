@@ -528,7 +528,7 @@
     }
   ],
   "shop": {
-    "enabled": false,
+    "enabled": true,
     "products": [
       {
         "type": "digital",
@@ -548,19 +548,19 @@
           "fa": "750000",
           "en": "24224"
         },
-        "image": "",
+        "image": "media/img-mxgedjtv59p4.webp",
         "payLink": "",
         "available": true,
-        "featured": false,
+        "featured": true,
         "id": "smxfxkhmkzm9l"
       }
     ],
     "title": {
-      "fa": "",
+      "fa": "پریست",
       "en": ""
     },
     "lead": {
-      "fa": "",
+      "fa": "عالی",
       "en": ""
     }
   },
