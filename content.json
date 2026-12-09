@@ -528,7 +528,7 @@
     }
   ],
   "shop": {
-    "enabled": false,
+    "enabled": true,
     "products": [
       {
         "type": "digital",
@@ -585,7 +585,7 @@
       "iv": "0rueZqyHduIAJ2+0",
       "w": "ZzlxNuosUwNgFLvFFBVMVB3VxcXUlI15JiA+iGTXFL/kRPKtuPEEVOEnLZjNJMlI"
     },
-    "iv": "yTO6ZMJBGzgN/LC2",
-    "data": "N4BprTd+xnaCJB42rXHlOibBVARQ2FRCY6O2u62lDHg/TGImrv6fRDWHyDJ+JO32//aeB98jc5o+N8G+qI80aRD3jR6MBJ+9nfswIMQ0DwvShf/kq88KW5U9x3ZiSWTTtphyh8fmPBsVjBdj53jgxJ7Cp4NfSjyi+4glXVVIuDTwBsrHCLMa3E5twF3yAwCpyUjYsce+FOIIHVYdD31E7f2Z8LxiJdIikydkrxjdCzl5wyobjIHxRam6QSwZzGbG6ePrGt7E20YdSvyPgw8Ibqwlt4AoMTj5udzz708="
+    "iv": "UkvobCJiDB7RF5ch",
+    "data": "sNSiqWY2ZCgXfe6BlMw0ibTah9Htr4BIGuEIJMQ518xgXmdY6VrX7wpSIMI0tH3iix+C5+zJ73nPdi9B8Y1UqqVlBLlcTFXRW8pOXuijTGjpMYbDqDuNzvgrJ03epxFGmkDbbXCD18TdtXXliYkHw50CtqeENXL5cPtL5AFpoWS2htptjksTiCgDxu2bxig3xsX0ksWq8207WRCnatr48BKWqsp38rEn45MQ5Y+ktRNsxhi0YuFKKZB/pUkiNHnqNNiMwogMGvck67IJKA+6zqisDJdaQLmtp9fG2Uc="
   }
 }
