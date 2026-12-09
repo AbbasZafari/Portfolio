@@ -9,7 +9,7 @@
       "fa": "تدوینگر ویدیو و طراح گرافیک",
       "en": "Video editor & Graphic designer"
     },
-    "accent": "#d6a24a",
+    "accent": "#22d3ee",
     "defaultLang": "fa",
     "formKey": "",
     "available": true,
@@ -20,7 +20,7 @@
     "avatar": "media/img-mxgnaqnr5w1p.webp",
     "pages": {},
     "layout": "suite",
-    "theme": "cinema"
+    "theme": "neon"
   },
   "hero": {
     "title": {
