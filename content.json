@@ -567,8 +567,8 @@
   "custom": [
     {
       "enabled": true,
-      "langs": "fa",
-      "look": "grid",
+      "langs": "en",
+      "look": "list",
       "title": {
         "fa": "همکاری",
         "en": ""
@@ -594,7 +594,7 @@
             "fa": "",
             "en": ""
           },
-          "langs": "both",
+          "langs": "en",
           "id": "cmxge0qp07t0r"
         }
       ],
