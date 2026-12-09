@@ -563,5 +563,42 @@
       "fa": "",
       "en": ""
     }
-  }
+  },
+  "custom": [
+    {
+      "enabled": true,
+      "langs": "fa",
+      "look": "grid",
+      "title": {
+        "fa": "همکاری",
+        "en": ""
+      },
+      "lead": {
+        "fa": "تلگرام",
+        "en": ""
+      },
+      "items": [
+        {
+          "title": {
+            "fa": "",
+            "en": ""
+          },
+          "text": {
+            "fa": "",
+            "en": ""
+          },
+          "image": "",
+          "video": "",
+          "link": "",
+          "btn": {
+            "fa": "",
+            "en": ""
+          },
+          "langs": "both",
+          "id": "cmxge0qp07t0r"
+        }
+      ],
+      "id": "cmxgdzqx7sokz"
+    }
+  ]
 }
