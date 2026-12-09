@@ -224,7 +224,7 @@ async function onGallery(input, file) {
 /* ---------- tabs ---------- */
 const TABS = {
   profile: ['پروفایل و نام', paneProfile], works: ['نمونه‌کارها', paneWorks], cats: ['دسته‌بندی‌ها', paneCats], home: ['صفحه اول', paneHome], about: ['درباره من', paneAbout],
-  services: ['خدمات، پکیج‌ها، سؤالات', paneServices], trust: ['نظرات و همکاری‌ها', paneTrust], social: ['تماس و شبکه‌ها', paneSocial], look: ['تنظیمات سایت', paneLook], backup: ['پشتیبان‌گیری', paneBackup]
+  services: ['خدمات، پکیج‌ها، سؤالات', paneServices], shop: ['فروشگاه', paneShop], trust: ['نظرات و همکاری‌ها', paneTrust], social: ['تماس و شبکه‌ها', paneSocial], look: ['تنظیمات سایت', paneLook], backup: ['پشتیبان‌گیری', paneBackup]
 };
 let dlgOpen = null; // id of work open in the editor dialog
 function refreshCurrent() { if (dlgOpen) editWork(dlgOpen); else render(); }
@@ -307,6 +307,26 @@ function paneTrust() {
     listPane('testimonials', s => s.name || 'نظر جدید', '+ افزودن نظر', p => one('نام مشتری', p + '.name') + bi('سمت یا پیج', p + '.role') + bi('متن نظر', p + '.text', true), { name: '', role: { fa: '', en: '' }, text: { fa: '', en: '' } }) +
     `<h2 style="margin-top:12px">برندها و همکاری‌ها</h2>` + listPane('clients', s => s.name || 'برند جدید', '+ افزودن برند', p => one('نام برند', p + '.name') + uploader('لوگو (اختیاری)', p + '.logo', 'image', 'لوگوی بدون پس‌زمینه (PNG) بهتر است.'), { name: '', logo: '' });
 }
+function paneShop() {
+  const sh = C.shop, ck = (k, label) => `<label class="check"><input type="checkbox" data-p="shop.${k}" ${sh[k] !== false ? 'checked' : ''}>${label}</label>`;
+  const hasWa = !!String(C.social?.whatsapp || '').trim(), hasTg = !!String(C.social?.telegram || '').trim();
+  return `<p class="intro">محصولاتی که می‌فروشید (فایل‌های آماده مثل پریست، LUT و تمپلیت، یا پکیج خدمات) را اینجا اضافه کنید. پول مستقیم از راه لینک پرداخت خودتان (زرین‌پال، آیدی‌پی و…) یا با پیام در واتساپ و تلگرام گرفته می‌شود.</p>
+  <div class="card"><h2>روشن یا خاموش بودن فروشگاه</h2><label class="check"><input type="checkbox" data-p="shop.enabled" ${sh.enabled ? 'checked' : ''}>فروشگاه در سایت نمایش داده شود</label><p class="hint">اگر تیک را بردارید، فروشگاه و دکمه‌اش در منو کاملاً از سایت پنهان می‌شود، ولی محصولات اینجا می‌مانند و هر وقت خواستید دوباره روشنش می‌کنید.</p></div>
+  <div class="card"><h2>روش‌های خرید که در سایت نشان داده شود</h2>
+    ${ck('payOnline', 'دکمه «خرید آنلاین» (برای محصولاتی که لینک پرداخت دارند)')}
+    ${ck('payWa', 'دکمه «سفارش در واتساپ»' + (hasWa ? '' : ' <span class="hint">(اول شماره واتساپ را در تب «تماس و شبکه‌ها» بنویسید)</span>'))}
+    ${ck('payTg', 'دکمه «سفارش در تلگرام»' + (hasTg ? '' : ' <span class="hint">(اول لینک تلگرام را در تب «تماس و شبکه‌ها» بنویسید)</span>'))}
+    <p class="hint">اگر هیچ روشی برای یک محصول فعال نباشد، دکمه «سفارش و سؤال» نشان داده می‌شود که به صفحه تماس می‌رود. پیام واتساپ خودکار با نام محصول نوشته می‌شود.</p></div>
+  <div class="card"><h2>عنوان و توضیح صفحه فروشگاه</h2>${bi('عنوان (خالی = «فروشگاه»)', 'shop.title')}${bi('توضیح کوتاه زیر عنوان', 'shop.lead')}</div>
+  <h2 style="margin-top:12px">محصولات</h2>` +
+  listPane('shop.products', s => t(s.title, 'fa') || 'محصول جدید', '+ افزودن محصول', (p, it) =>
+    `<label>نوع محصول<select data-p="${p}.type"><option value="digital" ${it.type !== 'service' ? 'selected' : ''}>فایل دیجیتال (پریست، LUT، تمپلیت…)</option><option value="service" ${it.type === 'service' ? 'selected' : ''}>پکیج خدمات (تدوین، تامنیل…)</option></select></label>` +
+    bi('نام محصول', p + '.title') + bi('توضیحات', p + '.desc', true) + bi('قیمت (مثلاً ۲۹۰ هزار تومان)', p + '.price') + bi('قیمت قبل از تخفیف (اختیاری، خط می‌خورد)', p + '.oldPrice') +
+    uploader('عکس محصول', p + '.image', 'image', 'مربعی بهتر است. اگر نگذارید، یک تصویر ساده با نام محصول ساخته می‌شود.') +
+    `<label>لینک پرداخت آنلاین (اختیاری)<input data-p="${p}.payLink" dir="ltr" value="${esc(it.payLink || '')}" placeholder="https://zarinp.al/…"></label><p class="hint">لینک صفحه پرداخت محصول از زرین‌پال، آیدی‌پی، پی‌پینگ یا هر درگاه دیگر. باید با https:// شروع شود.</p>` +
+    `<div class="two"><label class="check"><input type="checkbox" data-p="${p}.available" ${it.available !== false ? 'checked' : ''}>موجود است</label><label class="check"><input type="checkbox" data-p="${p}.featured" ${it.featured ? 'checked' : ''}>محصول ویژه (برجسته)</label></div>`,
+    { type: 'digital', title: { fa: '', en: '' }, desc: { fa: '', en: '' }, price: { fa: '', en: '' }, oldPrice: { fa: '', en: '' }, image: '', payLink: '', available: true, featured: false });
+}
 function paneSocial() {
   const f = (k, label, ph) => `<label>${label}<input data-p="social.${k}" data-v="${k}" dir="ltr" value="${esc(C.social?.[k] || '')}" placeholder="${ph}"></label>`;
   return `<p class="intro">هر کدام را خالی بگذارید، در سایت نمایش داده نمی‌شود. لینک‌ها باید با https:// شروع شوند.</p>
@@ -334,7 +354,7 @@ const ACTS = {
   async delWork(b) { const w = C.works[+b.dataset.i]; if (!await ask('حذف نمونه‌کار', `«${t(w.title, 'fa') || 'بدون عنوان'}» حذف شود؟ فایل‌هایش هم بعد از ذخیره پاک می‌شوند.`)) return; for (const f of [w.image, w.video, w.before, ...(w.gallery || [])]) if (f?.startsWith('media/')) pendingDelete.add(f); C.works.splice(+b.dataset.i, 1); setDirty(true); render(); },
   closeDlg() { dlgOpen = null; $('#dlg').close(); render(); },
   up(b) { move(b.dataset.l, +b.dataset.i, -1); }, down(b) { move(b.dataset.l, +b.dataset.i, 1); },
-  add(b) { const arr = getPath(C, b.dataset.l) || (setPath(C, b.dataset.l, []), getPath(C, b.dataset.l)); const it = JSON.parse(b.dataset.new); if (['categories', 'services', 'packages'].includes(b.dataset.l)) it.id = uid(b.dataset.l[0]); arr.push(it); setDirty(true); render(); },
+  add(b) { const arr = getPath(C, b.dataset.l) || (setPath(C, b.dataset.l, []), getPath(C, b.dataset.l)); const it = JSON.parse(b.dataset.new); if (['categories', 'services', 'packages', 'shop.products'].includes(b.dataset.l)) it.id = uid(b.dataset.l[0]); arr.push(it); setDirty(true); render(); },
   async del(b) {
     const lp = b.dataset.l, i = +b.dataset.i, arr = getPath(C, lp);
     if (lp === 'categories') { const n = C.works.filter(w => w.cat === arr[i].id).length; if (n) return toast(`این دسته ${n} نمونه‌کار دارد. اول آن‌ها را به دسته دیگری ببرید یا حذف کنید.`, true); }
@@ -394,7 +414,7 @@ $('#dlg').addEventListener('close', () => { if (dlgOpen) { dlgOpen = null; rende
 $('#save').addEventListener('click', save);
 $('#logout').addEventListener('click', async () => { if (dirty && !await ask('خروج', 'تغییرات ذخیره‌نشده از بین می‌رود. خارج می‌شوید؟', 'بله، خارج شو')) return; setDirty(false); logout(); });
 
-function enter() { C.works ||= []; C.categories ||= []; C.services ||= []; C.process ||= []; C.packages ||= []; C.faq ||= []; C.testimonials ||= []; C.clients ||= []; C.stats ||= []; C.hero ||= {}; C.about ||= {}; C.about.skills ||= []; C.social ||= {}; $('#login').hidden = true; $('#main').hidden = false; $('#gh-err').hidden = true; render(); bumpIdle(); }
+function enter() { C.shop ||= { enabled: false }; C.shop.products ||= []; C.shop.title ||= { fa: '', en: '' }; C.shop.lead ||= { fa: '', en: '' }; C.works ||= []; C.categories ||= []; C.services ||= []; C.process ||= []; C.packages ||= []; C.faq ||= []; C.testimonials ||= []; C.clients ||= []; C.stats ||= []; C.hero ||= {}; C.about ||= {}; C.about.skills ||= []; C.social ||= {}; $('#login').hidden = true; $('#main').hidden = false; $('#gh-err').hidden = true; render(); bumpIdle(); }
 $('#gh-form').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('#gh-go'), err = $('#gh-err'); err.hidden = true; btn.disabled = true; btn.textContent = 'در حال اتصال…';
   try { await loginGh($('#gh-owner').value.trim(), $('#gh-repo').value.trim(), $('#gh-token').value.trim()); $('#gh-token').value = ''; enter(); }

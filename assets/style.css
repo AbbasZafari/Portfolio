@@ -5,9 +5,9 @@
    TYPE    Lalezar (Persian) + Anton (English) display; Vazirmatn text; JetBrains Mono for timecode only
    LAYOUT  giant cut title across the top, lead column beside the suite; phone: title, suite, lead */
 @font-face{font-family:Vazirmatn;src:url(fonts/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:Lalezar;src:url(fonts/lalezar.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Lalezar;src:url(fonts/lalezar.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06EF,U+06FA-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Lalezar;src:url(fonts/lalezar-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF}
-@font-face{font-family:Alexandria;src:url(fonts/alexandria-ar.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-ar.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06EF,U+06FA-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Alexandria;src:url(fonts/alexandria-lat.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}
 @font-face{font-family:Anton;src:url(fonts/anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -360,3 +360,21 @@ p{margin:0}
 .case-nav b{font-family:var(--sub);font-weight:600;line-height:1.4}
 @media(max-width:900px){.case-grid{grid-template-columns:minmax(0,1fr)}.case-side{position:static}}
 .mon-tag[hidden]{display:none}
+
+/* shop */
+.nav a[hidden]{display:none}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.prod{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.prod.hot{border-color:var(--acc)}
+.prod .m{aspect-ratio:1;background:var(--panel2);position:relative}
+.prod .m img{width:100%;height:100%;object-fit:cover;display:block}
+.prod .tag{position:absolute;top:12px;inset-inline-start:12px;background:rgba(12,13,15,.75);color:var(--ink);font-family:var(--sub);font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line)}
+.prod .b{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.prod h3{font-family:var(--sub);font-weight:700;font-size:20px;line-height:1.4}
+.prod .b>p{color:var(--mute);white-space:pre-line;line-height:1.8}
+.prod .b>p.price{color:var(--ink);font-weight:800;font-size:18px}
+.prod .price s{color:var(--mute);font-weight:500;font-size:14px;margin-inline-start:8px}
+.prod .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.prod .acts .btn{flex:1 1 auto;min-height:44px;padding:0 16px}
+.prod.off .m{filter:grayscale(1) brightness(.6)}
+.prod .so{color:var(--mute);font-family:var(--sub);font-weight:600}
