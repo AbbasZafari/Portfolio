@@ -107,7 +107,7 @@ function bumpIdle() { clearTimeout(idleT); if (mode === 'gh') idleT = setTimeout
 ['click', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, bumpIdle, { passive: true }));
 function logout(msg) {
   try { sessionStorage.removeItem('pf-gh'); } catch {}
-  gh = null; mode = ''; C = null; setDirty(false);
+  gh = null; mode = ''; C = null; vault = null; vaultKey = null; lastCode = null; setDirty(false);
   $('#main').hidden = true; $('#login').hidden = false; $('#gh-token').value = '';
   if (msg) { $('#gh-err').textContent = msg; $('#gh-err').hidden = false; }
 }
@@ -142,6 +142,7 @@ async function syncHead() {
 /* ---------- save ---------- */
 async function save() {
   const btn = $('#save'); btn.disabled = true;
+  clearTimeout(sealT); if (vault) await vaultSeal(); else if (sealP) await sealP;
   try {
     if (mode === 'demo') {
       C.settings.demo = true;
@@ -224,7 +225,7 @@ async function onGallery(input, file) {
 /* ---------- tabs ---------- */
 const TABS = {
   profile: ['پروفایل و نام', paneProfile], works: ['نمونه‌کارها', paneWorks], cats: ['دسته‌بندی‌ها', paneCats], home: ['صفحه اول', paneHome], about: ['درباره من', paneAbout],
-  services: ['خدمات، پکیج‌ها، سؤالات', paneServices], shop: ['فروشگاه', paneShop], custom: ['بخش‌های دلخواه', paneCustom], trust: ['نظرات و همکاری‌ها', paneTrust], social: ['تماس و شبکه‌ها', paneSocial], look: ['تنظیمات سایت', paneLook], backup: ['پشتیبان‌گیری', paneBackup]
+  services: ['خدمات، پکیج‌ها، سؤالات', paneServices], shop: ['فروشگاه', paneShop], custom: ['بخش‌های دلخواه', paneCustom], crm: ['مشتری‌ها و سفارش‌ها', paneCrm], trust: ['نظرات و همکاری‌ها', paneTrust], social: ['تماس و شبکه‌ها', paneSocial], look: ['تنظیمات سایت', paneLook], backup: ['پشتیبان‌گیری', paneBackup]
 };
 let dlgOpen = null; // id of work open in the editor dialog
 function refreshCurrent() { if (dlgOpen) editWork(dlgOpen); else render(); }
@@ -333,6 +334,105 @@ function paneCustom() {
       { title: { fa: '', en: '' }, text: { fa: '', en: '' }, image: '', video: '', link: '', btn: { fa: '', en: '' }, langs: 'both' }),
     { enabled: true, langs: 'both', look: 'grid', title: { fa: '', en: '' }, lead: { fa: '', en: '' }, items: [] });
 }
+/* ---------- locked product files, download codes, and the password-protected customer book ---------- */
+const LK = PF.lock, te8 = new TextEncoder();
+let vault = null, vaultKey = null, sealP = null, lastCode = null, crmQ = '';
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function randomCode() { let out = ''; const b = new Uint8Array(32); while (out.length < 12) { crypto.getRandomValues(b); for (const x of b) if (x < 248 && out.length < 12) out += CODE_ABC[x % 31]; } return out.match(/.{4}/g).join('-'); }
+const prodById = id => (C.shop?.products || []).find(p => p.id === id);
+async function vaultCreate(pass) {
+  const salt = LK.b64e(crypto.getRandomValues(new Uint8Array(16)));
+  vaultKey = await LK.derive(pass, 'pf-vault:' + salt, LK.VAULT_ITERS);
+  vault = { customers: [], orders: [], keys: {} }; C.vault = { salt }; await vaultSeal();
+}
+async function vaultOpen(pass) {
+  const v = C.vault, key = await LK.derive(pass, 'pf-vault:' + v.salt, LK.VAULT_ITERS);
+  const plain = await LK.dec(key, v.iv, LK.b64d(v.data)); // throws on a wrong password
+  vault = JSON.parse(new TextDecoder().decode(plain)); vault.customers ||= []; vault.orders ||= []; vault.keys ||= {}; vaultKey = key;
+}
+function vaultSeal() {
+  sealP = (async () => { const { iv, data } = await LK.enc(vaultKey, te8.encode(JSON.stringify(vault))); C.vault = { salt: C.vault.salt, iv, data: LK.b64e(data), v: 1 }; setDirty(true); })();
+  return sealP;
+}
+let sealT = 0; const sealSoon = () => { setDirty(true); clearTimeout(sealT); sealT = setTimeout(vaultSeal, 400); };
+async function onLockedFile(input, file) {
+  const p = input.dataset.lockup, pr = getPath(C, p);
+  if (mode !== 'gh') return toast('فروش فایل فقط در سایت اصلی کار می‌کند.', true);
+  if (!vault) { toast('اول دفتر رمزدار را در تب «مشتری‌ها و سفارش‌ها» باز کنید، بعد فایل را انتخاب کنید.', true); return; }
+  if (file.size > VID_MAX) return toast(`حجم این فایل ${Math.round(file.size / 1048576)} مگابایت است. حداکثر ۹۵ مگابایت قبول است؛ فایل را فشرده (zip) یا کوچک‌تر کنید.`, true);
+  const box = input.closest('.lockbox'), prog = box.querySelector('.prog'), pct = box.querySelector('.pct');
+  prog.hidden = false; pct.hidden = false; box.querySelectorAll('input,button').forEach(b => b.disabled = true);
+  const setProg = x => { prog.firstElementChild.style.width = x + '%'; pct.textContent = `در حال قفل کردن و بارگذاری… ${Math.round(x)}٪ (صفحه را نبندید)`; };
+  try {
+    pr.id ||= uid('s');
+    let K = vault.keys[pr.id] ? LK.b64d(vault.keys[pr.id]) : null;
+    if (!K) { K = crypto.getRandomValues(new Uint8Array(32)); vault.keys[pr.id] = LK.b64e(K); await vaultSeal(); }
+    setProg(4); const { iv, data } = await LK.enc(await LK.raw(K), await file.arrayBuffer()); setProg(10);
+    const path = `media/locked/${uid('f-')}.bin`;
+    await commitBlob(path, LK.b64e(data), 'افزودن فایل قفل‌شده محصول', f => setProg(10 + f * 86)); setProg(100); repoKB += file.size / 1024;
+    if (pr.file?.path) pendingDelete.add(pr.file.path);
+    pr.file = { path, iv, name: file.name.replace(/[^\p{L}\p{N}._\- ()]/gu, '_').slice(0, 120), size: file.size, type: file.type || 'application/octet-stream' }; pr.codes ||= [];
+    setDirty(true); toast('فایل قفل‌شده بارگذاری شد. «ذخیره و انتشار» را بزنید.');
+  } catch (e) { toast(e.message === '401' ? 'خطای دسترسی' : 'بارگذاری نشد: ' + e.message, true); }
+  refreshCurrent();
+}
+function lockBox(p, it) {
+  const f = it.file, n = (it.codes || []).length;
+  return `<div class="upl lockbox"><div class="pv">${f?.path ? '🔒' : 'بدون فایل'}</div><div style="display:grid;gap:8px"><b>فایل محصول برای فروش (قفل‌شده)</b>
+    <span class="hint">${f?.path ? `«${esc(f.name)}» · ${(f.size / 1048576).toFixed(1)} مگابایت · ${n} کد فعال` : 'فایلی که خریدار بعد از پرداخت دانلود می‌کند (zip، پریست، LUT…). قفل‌شده ذخیره می‌شود و فقط با کد دانلودی که شما می‌سازید باز می‌شود. حداکثر ۹۵ مگابایت.'}</span>
+    <div class="row"><label class="btn sm sec" style="display:inline-flex">${f?.path ? 'تعویض فایل' : 'انتخاب فایل'}<input type="file" data-lockup="${p}" hidden></label>${f?.path ? `<button class="btn sm danger" type="button" data-act="lockRm" data-p="${p}">حذف فایل</button>` : ''}</div>
+    ${vault ? '' : '<span class="hint">برای انتخاب فایل، اول دفتر رمزدار باید باز باشد (تب «مشتری‌ها و سفارش‌ها»).</span>'}
+    <div class="prog" hidden><i></i></div><span class="hint pct" hidden></span></div></div>`;
+}
+async function newCode(pid) {
+  const pr = prodById(pid), K = LK.b64d(vault.keys[pid]), code = randomCode(), id = await LK.codeId(code);
+  const { iv, data } = await LK.enc(await LK.derive(LK.norm(code), id, LK.CODE_ITERS), K);
+  (pr.codes ||= []).push({ id, iv, w: LK.b64e(data) }); return { code, id };
+}
+const today = () => new Date().toLocaleDateString('fa-IR');
+const custName = id => vault.customers.find(c => c.id === id)?.name || '—';
+function buyerMsg(o) {
+  const pr = prodById(o.pid), name = custName(o.cid);
+  return `سلام ${name === '—' ? '' : name} 🌟\nممنون از خریدتان.\nکد دانلود «${t(pr?.title, 'fa')}»:\n${o.code}\n\nبرای دریافت فایل، این صفحه را باز کنید و دکمه «کد دانلود دارم» را بزنید:\n${siteUrl()}#shop`;
+}
+const waLink = (phone, text) => { let d = String(phone || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '98' + d.slice(1); return d.length >= 10 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : ''; };
+const METHODS = [['online', 'پرداخت آنلاین (درگاه)'], ['card', 'کارت به کارت'], ['whatsapp', 'واتساپ'], ['telegram', 'تلگرام'], ['other', 'روش دیگر'], ['free', 'رایگان / هدیه']];
+function paneCrm() {
+  if (mode !== 'gh') return '<p class="intro">دفتر مشتری‌ها و کدهای دانلود فقط وقتی با کلید گیت‌هاب وارد سایت اصلی شده باشید کار می‌کند.</p>';
+  if (!C.vault?.salt) return `<p class="intro">اینجا دفتر مشتری‌ها و سفارش‌های شما ساخته می‌شود و کد دانلود فایل‌ها را هم همین‌جا می‌سازید. همه اطلاعات این دفتر با رمزی که الان انتخاب می‌کنید قفل می‌شود تا هیچ‌کس جز شما نتواند آن را ببیند.</p>
+    <div class="card"><h2>ساختن دفتر رمزدار</h2>
+    <label>رمز دفتر (حداقل ۱۰ حرف)<input type="password" id="vp1" dir="ltr" autocomplete="new-password"></label><label>تکرار رمز<input type="password" id="vp2" dir="ltr" autocomplete="new-password"></label>
+    <p class="msg err">⚠️ این رمز را جایی امن یادداشت کنید (مثلاً مدیر رمز عبور). اگر فراموشش کنید، هیچ راهی برای باز کردن دفتر نیست؛ نه برای شما، نه برای هیچ‌کس دیگر. این رمز با کلید گیت‌هاب فرق دارد.</p>
+    <button class="btn pri" type="button" data-act="vaultCreate">ساختن دفتر</button></div>`;
+  if (!vault) return `<div class="card"><h2>باز کردن دفتر مشتری‌ها</h2><p class="mute">رمز دفتر را وارد کنید. دفتر تا وقتی از پنل خارج نشوید باز می‌ماند.</p>
+    <label>رمز دفتر<input type="password" id="vp" dir="ltr" autocomplete="current-password"></label><button class="btn pri" type="button" data-act="vaultOpen">باز کردن</button></div>`;
+  const sellable = (C.shop?.products || []).filter(p => p.file?.path && vault.keys[p.id]);
+  const q = crmQ.trim().toLowerCase(), match = c => !q || [c.name, c.phone, c.email, c.note].some(x => String(x || '').toLowerCase().includes(q));
+  const res = lastCode ? (() => { const o = vault.orders.find(x => x.id === lastCode); if (!o) return ''; const m = buyerMsg(o), wa = waLink(vault.customers.find(c => c.id === o.cid)?.phone, m);
+    return `<div class="card hot-card"><h2>✅ کد ساخته شد</h2><p class="code-big" dir="ltr">${esc(o.code)}</p><p class="hint">کد حدود ۱ تا ۲ دقیقه بعد از انتشار فعال می‌شود. این پیام را برای خریدار بفرستید:</p><textarea readonly rows="7" id="msg-${o.id}">${esc(m)}</textarea>
+    <div class="row"><button class="btn sm pri" type="button" data-act="copyMsg" data-o="${o.id}">کپی پیام</button>${wa ? `<a class="btn sm sec" href="${esc(wa)}" target="_blank" rel="noopener">ارسال در واتساپ</a>` : ''}</div></div>`; })() : '';
+  const orders = [...vault.orders].reverse().filter(o => !q || match(vault.customers.find(c => c.id === o.cid) || {}) || String(o.code).toLowerCase().includes(q));
+  return `<p class="intro">اطلاعات این تب با رمز شما قفل است و فقط خودتان می‌بینید. برای هر خرید: مطمئن شوید پول رسیده، فروش را ثبت کنید و کد دانلود را برای خریدار بفرستید.</p>${res}
+  <div class="card"><h2>ثبت فروش و ساخت کد دانلود</h2>
+    ${sellable.length ? `<label>محصول<select id="o-p">${sellable.map(p => `<option value="${esc(p.id)}">${esc(t(p.title, 'fa') || 'بدون نام')}</option>`).join('')}</select></label>
+    <label>خریدار<select id="o-c"><option value="">+ خریدار جدید (پایین بنویسید)</option>${vault.customers.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.phone ? ' · ' + esc(c.phone) : ''}</option>`).join('')}</select></label>
+    <div class="two"><label>نام خریدار جدید<input id="o-n"></label><label>موبایل<input id="o-ph" dir="ltr" placeholder="0912…"></label></div>
+    <div class="two"><label>ایمیل (اختیاری)<input id="o-em" dir="ltr"></label><label>روش پرداخت<select id="o-m">${METHODS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
+    <div class="two"><label>مبلغ (تومان)<input id="o-a" dir="ltr" inputmode="numeric"></label><label>یادداشت (اختیاری)<input id="o-no"></label></div>
+    <button class="btn pri" type="button" data-act="orderAdd">ثبت فروش و ساخت کد</button>` : '<p class="msg info">اول در تب «فروشگاه» برای محصول، «فایل محصول برای فروش» را بارگذاری کنید.</p>'}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>جست‌وجو</h2><button class="btn sm sec" type="button" data-act="csv">دانلود فهرست (اکسل)</button></div><input id="crm-q" value="${esc(crmQ)}" placeholder="نام، شماره، ایمیل یا کد…"></div>
+  <h2 style="margin-top:12px">سفارش‌ها (${vault.orders.length})</h2>
+  ${orders.length ? `<div class="olist">${orders.map(o => { const pr = prodById(o.pid); return `<div class="lrow"><div class="lrow-h"><b>${esc(custName(o.cid))} · ${esc(t(pr?.title, 'fa') || 'محصول حذف‌شده')}</b><span class="hint">${esc(o.date)} · ${esc(METHODS.find(m => m[0] === o.method)?.[1] || '')}${o.amount ? ' · ' + esc(Number(String(o.amount).replace(/\D/g, '') || 0).toLocaleString('fa-IR')) + ' تومان' : ''}</span></div>
+    <p dir="ltr" class="code-sm ${o.revoked ? 'off' : ''}">${esc(o.code)}${o.revoked ? ' (باطل)' : ''}</p>${o.note ? `<p class="hint">${esc(o.note)}</p>` : ''}
+    <div class="row">${o.revoked ? '' : `<button class="btn sm sec" type="button" data-act="showMsg" data-o="${o.id}">پیام برای خریدار</button><button class="btn sm danger" type="button" data-act="revoke" data-o="${o.id}">باطل کردن کد</button>`}</div></div>`; }).join('')}</div>` : '<p class="msg info">هنوز سفارشی ثبت نشده.</p>'}
+  <h2 style="margin-top:12px">مشتری‌ها و مخاطبین (${vault.customers.length})</h2>
+  <p class="hint">پیام‌هایی که از فرم تماس به ایمیلتان می‌رسد را هم می‌توانید اینجا اضافه کنید تا همه مخاطبین یک‌جا باشند.</p>
+  ${vault.customers.map((c, i) => match(c) ? `<div class="lrow"><div class="lrow-h"><b>${esc(c.name || 'بدون نام')}</b><div class="row"><span class="hint">${vault.orders.filter(o => o.cid === c.id).length} خرید</span><button class="btn sm danger" type="button" data-act="custDel" data-i="${i}">حذف</button></div></div>
+    <div class="two"><label>نام<input data-vp="customers.${i}.name" value="${esc(c.name || '')}"></label><label>موبایل<input data-vp="customers.${i}.phone" dir="ltr" value="${esc(c.phone || '')}"></label></div>
+    <div class="two"><label>ایمیل<input data-vp="customers.${i}.email" dir="ltr" value="${esc(c.email || '')}"></label><label>از کجا آشنا شد / منبع<input data-vp="customers.${i}.source" value="${esc(c.source || '')}"></label></div>
+    <label>یادداشت<textarea data-vp="customers.${i}.note">${esc(c.note || '')}</textarea></label></div>` : '').join('')}
+  <div class="row"><button class="btn sec" type="button" data-act="custAdd">+ افزودن مخاطب</button><button class="btn sec" type="button" data-act="vaultLock">قفل کردن دفتر</button></div>`;
+}
 function paneShop() {
   const sh = C.shop, ck = (k, label) => `<label class="check"><input type="checkbox" data-p="shop.${k}" ${sh[k] !== false ? 'checked' : ''}>${label}</label>`;
   const hasWa = !!String(C.social?.whatsapp || '').trim(), hasTg = !!String(C.social?.telegram || '').trim();
@@ -349,7 +449,7 @@ function paneShop() {
     `<label>نوع محصول<select data-p="${p}.type"><option value="digital" ${it.type !== 'service' ? 'selected' : ''}>فایل دیجیتال (پریست، LUT، تمپلیت…)</option><option value="service" ${it.type === 'service' ? 'selected' : ''}>پکیج خدمات (تدوین، تامنیل…)</option></select></label>` +
     bi('نام محصول', p + '.title') + bi('توضیحات', p + '.desc', true) + bi('قیمت به تومان (فقط عدد، مثلاً 340000)', p + '.price') + bi('قیمت قبل از تخفیف (اختیاری، خط می‌خورد)', p + '.oldPrice') + `<p class="hint">فقط عدد بنویسید. سایت خودش عدد را سه‌رقم‌سه‌رقم جدا می‌کند و «تومان» را اضافه می‌کند (مثلاً ۳۴۰٬۰۰۰ تومان).</p>` +
     uploader('عکس محصول', p + '.image', 'image', 'مربعی بهتر است. اگر نگذارید، یک تصویر ساده با نام محصول ساخته می‌شود.') +
-    `<label>لینک پرداخت آنلاین (اختیاری)<input data-p="${p}.payLink" dir="ltr" value="${esc(it.payLink || '')}" placeholder="https://zarinp.al/…"></label><p class="hint">لینک صفحه پرداخت محصول از زرین‌پال، آیدی‌پی، پی‌پینگ یا هر درگاه دیگر. باید با https:// شروع شود.</p>` +
+    `<label>لینک پرداخت آنلاین (اختیاری)<input data-p="${p}.payLink" dir="ltr" value="${esc(it.payLink || '')}" placeholder="https://zarinp.al/…"></label><p class="hint">لینک صفحه پرداخت محصول از زرین‌پال، آیدی‌پی، پی‌پینگ یا هر درگاه دیگر. باید با https:// شروع شود.</p>` + lockBox(p, it) +
     `<div class="two"><label class="check"><input type="checkbox" data-p="${p}.available" ${it.available !== false ? 'checked' : ''}>موجود است</label><label class="check"><input type="checkbox" data-p="${p}.featured" ${it.featured ? 'checked' : ''}>محصول ویژه (برجسته)</label></div>` + saveBar('محصول را که کامل کردید، این دکمه را بزنید.'),
     { type: 'digital', title: { fa: '', en: '' }, desc: { fa: '', en: '' }, price: { fa: '', en: '' }, oldPrice: { fa: '', en: '' }, image: '', payLink: '', available: true, featured: false });
 }
@@ -376,6 +476,25 @@ function paneBackup() {
 
 /* ---------- actions ---------- */
 const ACTS = {
+  async vaultCreate() { const a = $('#vp1').value, b = $('#vp2').value; if (a.length < 10) return toast('رمز باید حداقل ۱۰ حرف باشد.', true); if (a !== b) return toast('دو رمز یکی نیستند.', true); toast('در حال ساختن دفتر…'); await vaultCreate(a); render(); toast('دفتر ساخته شد. «ذخیره و انتشار» را بزنید.'); },
+  async vaultOpen() { toast('در حال باز کردن…'); try { await vaultOpen($('#vp').value); render(); toast('دفتر باز شد.'); } catch { toast('رمز درست نیست.', true); } },
+  async vaultLock() { if (sealP) await sealP; vault = null; vaultKey = null; lastCode = null; render(); toast('دفتر قفل شد.'); },
+  async orderAdd() {
+    const pid = $('#o-p').value; let cid = $('#o-c').value;
+    if (!cid) { const name = $('#o-n').value.trim(); if (!name) return toast('نام خریدار را بنویسید یا از فهرست انتخاب کنید.', true); cid = uid('u'); vault.customers.push({ id: cid, name, phone: $('#o-ph').value.trim(), email: $('#o-em').value.trim(), source: 'خرید', note: '', created: today() }); }
+    const { code, id } = await newCode(pid);
+    const o = { id: uid('o'), cid, pid, code, codeId: id, method: $('#o-m').value, amount: $('#o-a').value.trim(), note: $('#o-no').value.trim(), date: today() };
+    vault.orders.push(o); lastCode = o.id; await vaultSeal(); render(); await save();
+  },
+  showMsg(b) { lastCode = b.dataset.o; render(); scrollTo({ top: 0, behavior: 'smooth' }); },
+  copyMsg(b) { const el = $('#msg-' + b.dataset.o); try { navigator.clipboard.writeText(el.value).then(() => toast('پیام کپی شد.'), () => { el.select(); toast('پیام را انتخاب و کپی کنید.'); }); } catch { el.select(); } },
+  async revoke(b) { const o = vault.orders.find(x => x.id === b.dataset.o); if (!o || !await ask('باطل کردن کد', `کد ${o.code} باطل شود؟ بعد از انتشار، دیگر با این کد فایل دانلود نمی‌شود.`, 'بله، باطل کن')) return; const pr = prodById(o.pid); if (pr) pr.codes = (pr.codes || []).filter(x => x.id !== o.codeId); o.revoked = true; if (lastCode === o.id) lastCode = null; await vaultSeal(); render(); toast('کد باطل شد. «ذخیره و انتشار» را بزنید.'); },
+  custAdd() { vault.customers.push({ id: uid('u'), name: '', phone: '', email: '', source: '', note: '', created: today() }); sealSoon(); render(); },
+  async custDel(b) { const c = vault.customers[+b.dataset.i]; if (vault.orders.some(o => o.cid === c.id)) return toast('این مخاطب سفارش دارد و حذف نمی‌شود.', true); if (!await ask('حذف مخاطب', `«${c.name || 'بدون نام'}» حذف شود؟`)) return; vault.customers.splice(+b.dataset.i, 1); sealSoon(); render(); },
+  csv() { const rows = [['نام', 'موبایل', 'ایمیل', 'منبع', 'یادداشت', 'تعداد خرید', 'تاریخ ثبت'], ...vault.customers.map(c => [c.name, c.phone, c.email, c.source, c.note, vault.orders.filter(o => o.cid === c.id).length, c.created]), [], ['تاریخ', 'خریدار', 'محصول', 'روش پرداخت', 'مبلغ', 'کد', 'وضعیت'], ...vault.orders.map(o => [o.date, custName(o.cid), t(prodById(o.pid)?.title, 'fa'), METHODS.find(m => m[0] === o.method)?.[1], o.amount, o.code, o.revoked ? 'باطل' : 'فعال'])];
+    const csv = '﻿' + rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `customers-${new Date().toLocaleDateString('en-CA')}.csv`; document.body.append(a); a.click(); a.remove(); },
+  async lockRm(b) { const pr = getPath(C, b.dataset.p); if (!await ask('حذف فایل محصول', 'فایل این محصول حذف شود؟ همه کدهای دانلود آن هم از کار می‌افتند.')) return; if (pr.file?.path) pendingDelete.add(pr.file.path); delete pr.file; pr.codes = []; setDirty(true); refreshCurrent(); },
   save() { save(); },
   addWork() { const w = { before: '', result: { fa: '', en: '' }, brief: { fa: '', en: '' }, did: { fa: '', en: '' }, gallery: [], id: uid('w'), cat: wFilter !== 'all' ? wFilter : (C.categories[0]?.id || ''), type: 'image', featured: false, image: '', video: '', link: '', date: String(new Date().getFullYear()), title: { fa: '', en: '' }, desc: { fa: '', en: '' } }; C.works.unshift(w); setDirty(true); render(); editWork(w.id); },
   editWork(b) { editWork(C.works[+b.dataset.i].id); },
@@ -408,6 +527,8 @@ function onInput(e) {
   const el = e.target;
   if (el.id === 'wf') { wFilter = el.value; return render(); }
   if (el.id === 'tools') { C.about.tools = el.value.split(/[,،]/).map(s => s.trim()).filter(Boolean).slice(0, 20); return setDirty(true); }
+  if (el.id === 'crm-q') { crmQ = el.value; clearTimeout(onInput.q); onInput.q = setTimeout(() => { render(); const q = $('#crm-q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 300); return; }
+  if (el.dataset.vp && vault) { setPath(vault, el.dataset.vp, el.value); sealSoon(); return; }
   const p = el.dataset.p; if (!p) return;
   setPath(C, p, el.type === 'checkbox' ? el.checked : el.value); setDirty(true);
   if (el.dataset.v) {
@@ -435,7 +556,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', onInput);
 document.addEventListener('change', e => {
-  if (e.target.type === 'file') { const f = e.target.files[0]; if (!f) return; if (e.target.id === 'restore') onRestore(f); else if (e.target.dataset.gal) onGallery(e.target, f); else onFile(e.target.closest('[data-up]'), f); e.target.value = ''; return; }
+  if (e.target.type === 'file') { const f = e.target.files[0]; if (!f) return; if (e.target.dataset.lockup) onLockedFile(e.target, f); else if (e.target.id === 'restore') onRestore(f); else if (e.target.dataset.gal) onGallery(e.target, f); else onFile(e.target.closest('[data-up]'), f); e.target.value = ''; return; }
   if (e.target.hasAttribute('data-rerender')) refreshCurrent();
 });
 $('#dlg').addEventListener('close', () => { if (dlgOpen) { dlgOpen = null; render(); } });

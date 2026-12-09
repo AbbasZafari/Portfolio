@@ -27,6 +27,35 @@ window.PF = (() => {
     return c;
   }
 
+
+  // Locked product files: AES-GCM in the browser. A buyer's code unlocks the product key; nothing secret is stored in plain text.
+  const lock = (() => {
+    const te = new TextEncoder(), sub = crypto.subtle;
+    const b64e = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+    const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+    const codeId = async code => hex(await sub.digest('SHA-256', te.encode('pf-code:' + norm(code)))).slice(0, 24);
+    const derive = async (secret, salt, iters) => sub.deriveKey({ name: 'PBKDF2', salt: te.encode(salt), iterations: iters, hash: 'SHA-256' },
+      await sub.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const raw = bytes => sub.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const enc = async (key, bytes) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64e(iv), data: await sub.encrypt({ name: 'AES-GCM', iv }, key, bytes) }; };
+    const dec = async (key, iv, data) => sub.decrypt({ name: 'AES-GCM', iv: b64d(iv) }, key, data);
+    const CODE_ITERS = 150000, VAULT_ITERS = 600000;
+    // Turn a buyer code into the product's file key, or throw.
+    async function openWithCode(products, code) {
+      const id = await codeId(code);
+      for (const p of products || []) {
+        const e = (p.codes || []).find(x => x.id === id); if (!e || !p.file?.path) continue;
+        const kc = await derive(norm(code), id, CODE_ITERS);
+        const k = await raw(await dec(kc, e.iv, b64d(e.w)));
+        return { product: p, key: k };
+      }
+      return null;
+    }
+    return { b64e, b64d, norm, codeId, derive, raw, enc, dec, openWithCode, CODE_ITERS, VAULT_ITERS };
+  })();
+
   // A designed placeholder "frame" for works that have no image yet.
   function poster(item, cat, lang, ratio) {
     const [w, h] = (ratio || cat?.ratio || '16:9').split(':').map(Number);
@@ -51,5 +80,5 @@ window.PF = (() => {
     if (m) return `https://www.aparat.com/video/video/embed/videohash/${m[1]}/vt/frame`;
     return '';
   }
-  return { esc, safeUrl, safeColor, ratioOf, t, load, readDraft, writeDraft, poster, embedOf, DRAFT_KEY };
+  return { esc, safeUrl, safeColor, ratioOf, t, load, readDraft, writeDraft, poster, embedOf, DRAFT_KEY, lock };
 })();

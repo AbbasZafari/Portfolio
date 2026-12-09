@@ -125,3 +125,9 @@ input:disabled,button:disabled{opacity:.55}
 #save.pulse{animation:svp 1.6s ease-in-out infinite}
 @keyframes svp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent)}}
 @media(prefers-reduced-motion:reduce){#save.pulse{animation:none}}
+.code-big{font:700 clamp(24px,5vw,34px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;padding:14px;border:1px dashed var(--acc);border-radius:12px;user-select:all}
+.code-sm{font:600 15px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;user-select:all}
+.code-sm.off{text-decoration:line-through;opacity:.6}
+.hot-card{border-color:var(--acc)}
+.hot-card textarea{min-height:150px}
+.lockbox .pv{font-size:34px}
