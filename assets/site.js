@@ -60,12 +60,12 @@ function chrome() {
   $('#ava').innerHTML = avaHTML(); $('#f-ava').innerHTML = avaHTML();
   $('#lang').textContent = lang === 'fa' ? 'EN' : 'فا';
   for (const a of document.querySelectorAll('#nav a')) a.textContent = L(a.dataset.i);
-  $('#nav a[data-i=shop]').hidden = !shopOn();
+  for (const a of document.querySelectorAll('#nav a')) a.hidden = !on(a.dataset.i);
   $('#f-name').textContent = name; $('#f-role').textContent = role;
   $('#f-copy').textContent = `© ${num(new Date().getFullYear())} ${name}. ${L('rights')}`;
   $('#f-social').innerHTML = socialLinks().map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(SOC[l.k][0])}">${icon(l.k)}</a>`).join('');
   const q = socialLinks().filter(l => l.k === 'telegram' || l.k === 'whatsapp');
-  $('#quick').innerHTML = q.map(l => `<a class="qk qk-${l.k}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(SOC[l.k][lang === 'fa' ? 1 : 0])}" title="${esc(SOC[l.k][lang === 'fa' ? 1 : 0])}">${icon(l.k)}</a>`).join('') + `<a class="fab" id="fab" href="#contact">${icon('chat')}<span>${L('order')}</span></a>`;
+  $('#quick').innerHTML = q.map(l => `<a class="qk qk-${l.k}" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(SOC[l.k][lang === 'fa' ? 1 : 0])}" title="${esc(SOC[l.k][lang === 'fa' ? 1 : 0])}">${icon(l.k)}</a>`).join('') + (on('contact') ? `<a class="fab" id="fab" href="#contact">${icon('chat')}<span>${L('order')}</span></a>` : '');
 }
 
 /* ---------- cards, one look per category ---------- */
@@ -94,6 +94,7 @@ function money(v) {
 /* ---------- shop ---------- */
 let sfilter = 'all';
 const shopOn = () => !!C.shop?.enabled;
+const on = k => k === 'home' ? true : k === 'shop' ? shopOn() : C.settings.pages?.[k] !== false;
 function orderLinks(name) {
   const s = C.social || {}, out = [];
   const sh = C.shop || {}, wa = sh.payWa === false ? '' : String(s.whatsapp || '').trim();
@@ -131,7 +132,7 @@ function viewShop() {
 
 /* ---------- views ---------- */
 const marker = (txt, color) => `<p class="marker" style="--c:${color || 'var(--acc)'}">${esc(txt)}</p>`;
-const ctaBand = () => `<section class="band cta"><div class="wrap"><h2 class="d">${L('ctaT')}</h2><a class="btn" href="#contact">${L('ctaB')}</a></div></section>`;
+const ctaBand = () => !on('contact') ? '' : `<section class="band cta"><div class="wrap"><h2 class="d">${L('ctaT')}</h2><a class="btn" href="#contact">${L('ctaB')}</a></div></section>`;
 const avaHTML = () => { const a = safeUrl(C.settings.avatar); return a ? `<img src="${esc(a)}" alt="">` : esc(t(C.settings.siteName, lang).slice(0, 1)); };
 const pageHead = (bg, title, lead, extra = '') => `<header class="pg-h" data-bg="${esc(bg)}">${marker(title)}<h1 class="d">${esc(title)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}${extra}</header>`;
 function wave(seed) {
@@ -165,10 +166,10 @@ function viewHome() {
         </div>
       </div>` : ''}
     </div></div></section>
-  <section class="band" style="padding-top:0"><div class="wrap">
+  ${on('work') ? `<section class="band" style="padding-top:0"><div class="wrap">
     ${marker(L('work'))}<div class="sec-h"><h2 class="d">${L('byCat')}</h2><a class="btn sec" href="#work">${L('allWork')}</a></div>
     <div class="tracks">${C.categories.map(c => { const ws = C.works.filter(w => w.cat === c.id); const r = c.look === 'phone' ? '9:16' : c.look === 'grid' ? '4:5' : c.ratio; return `<a class="track" href="#work" data-cat="${esc(c.id)}" style="--c:${safeColor(c.color)}"><span class="track-n"><b>${esc(t(c.name, lang))}</b><small>${num(ws.length)} ${L('items')}</small></span><span class="strip">${ws.slice(0, 8).map(w => `<img loading="lazy" style="aspect-ratio:${ratioOf(r)}" src="${esc(imgOf(w, r))}" alt="">`).join('')}</span></a>`; }).join('')}</div>
-  </div></section>
+  </div></section>` : ''}
   ${quotesBlock()}${ctaBand()}`;
 }
 function quotesBlock() {
@@ -316,7 +317,7 @@ function startSuite() {
     else if (b.dataset.tr === 'next') show(cur + 1);
     else { if (playing) paused = Math.min(1, (performance.now() - t0) / DUR); else t0 = performance.now() - paused * DUR; playing = !playing; setPP(); const mv = $('#mon-vid'); if (!mv.hidden) playing ? mv.play().catch(() => {}) : mv.pause(); }
   });
-  const open = () => list[cur].id === '__reel' ? openReel() : (location.hash = 'p-' + list[cur].id);
+  const open = () => list[cur].id === '__reel' ? openReel() : on('work') ? (location.hash = 'p-' + list[cur].id) : openWork(list[cur].id);
   $('#mon').addEventListener('click', open);
   $('#mon').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   show(0); setPP(); raf = requestAnimationFrame(tick);
@@ -373,9 +374,11 @@ const fabIO = new IntersectionObserver(es => { for (const e of es) e.isIntersect
 const VIEWS = { home: viewHome, work: viewWork, services: viewServices, about: viewAbout, contact: viewContact, shop: viewShop };
 function route() {
   cancelAnimationFrame(raf);
-  const h = location.hash.slice(1), proj = /^p-[\w-]+$/.test(h) ? h.slice(2) : '', v = proj ? 'work' : VIEWS[h] && (h !== 'shop' || shopOn()) ? h : 'home';
-  $('#app').innerHTML = proj ? viewProject(proj) : VIEWS[v]();
-  if (proj) { const w = C.works.find(x => x.id === proj); if (w) document.title = `${t(w.title, lang)} | ${t(C.settings.siteName, lang)}`; const cmp = $('#cmp'); if (cmp) cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%')); }
+  const h = location.hash.slice(1), proj = /^p-[\w-]+$/.test(h) ? h.slice(2) : '', v = proj && on('work') ? 'work' : VIEWS[h] && on(h) ? h : 'home';
+  const showProj = proj && on('work');
+  $('#app').innerHTML = showProj ? viewProject(proj) : VIEWS[v]();
+  for (const k of Object.keys(VIEWS)) if (!on(k)) document.querySelectorAll(`#app a[href="#${k}"]`).forEach(a => a.remove());
+  if (showProj) { const w = C.works.find(x => x.id === proj); if (w) document.title = `${t(w.title, lang)} | ${t(C.settings.siteName, lang)}`; const cmp = $('#cmp'); if (cmp) cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%')); }
   else document.title = `${t(C.settings.siteName, lang)} | ${t(C.settings.role, lang)}`;
   for (const a of document.querySelectorAll('#nav a')) { if (a.dataset.i === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (v === 'home') startSuite();
@@ -384,7 +387,7 @@ function route() {
 }
 $('#app').addEventListener('click', e => {
   if (e.target.closest('#reel')) return openReel();
-  const w = e.target.closest('.w'); if (w) { location.hash = 'p-' + w.dataset.w; return; }
+  const w = e.target.closest('.w'); if (w) { if (on('work')) location.hash = 'p-' + w.dataset.w; else openWork(w.dataset.w); return; }
   const g = e.target.closest('.gal'); if (g) return showLb(`<img src="${esc(g.dataset.img)}" alt="">`, '');
   const sh = e.target.closest('#share'); if (sh) { const done = ok => { sh.textContent = L(ok ? 'copied' : 'copyFail'); setTimeout(() => sh.textContent = L('share'), 2500); }; try { navigator.clipboard.writeText(location.href).then(() => done(1), () => done(0)); } catch { done(0); } return; }
   const sc = e.target.closest('[data-sf]'); if (sc) { sfilter = sc.dataset.sf; route(); return; }

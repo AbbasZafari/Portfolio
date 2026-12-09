@@ -228,11 +228,16 @@ const TABS = {
 };
 let dlgOpen = null; // id of work open in the editor dialog
 function refreshCurrent() { if (dlgOpen) editWork(dlgOpen); else render(); }
+const PAGES = [['work', 'نمونه‌کارها'], ['services', 'خدمات'], ['shop', 'فروشگاه'], ['about', 'درباره من'], ['contact', 'تماس']];
+const pagePath = k => k === 'shop' ? 'shop.enabled' : 'settings.pages.' + k;
+const pageIsOn = k => k === 'shop' ? !!C.shop?.enabled : C.settings.pages?.[k] !== false;
+const pageToggle = k => `<div class="card"><label class="check"><input type="checkbox" data-p="${pagePath(k)}" ${pageIsOn(k) ? 'checked' : ''}>بخش «${PAGES.find(x => x[0] === k)[1]}» در سایت نمایش داده شود</label><p class="hint">اگر تیک را بردارید، این بخش و دکمه‌اش در منو از سایت پنهان می‌شود. هیچ اطلاعاتی پاک نمی‌شود و هر وقت خواستید دوباره روشنش می‌کنید.</p></div>`;
 const saveBar = (txt = 'بعد از هر تغییر، این دکمه را بزنید تا روی سایت منتشر شود.') => `<div class="savebar${dirty ? ' on' : ''}"><button class="btn pri" type="button" data-act="save">ذخیره و انتشار</button><span class="hint">${txt}</span></div>`;
 function render() {
   $('#tabs').innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}><i></i>${n}</button>`).join('');
   $('#tab-title').textContent = TABS[tab][0];
-  $('#pane').innerHTML = TABS[tab][1]() + (tab === 'backup' ? '' : saveBar());
+  const pk = { works: 'work', services: 'services', about: 'about', social: 'contact' }[tab];
+  $('#pane').innerHTML = (pk ? pageToggle(pk) : '') + TABS[tab][1]() + (tab === 'backup' ? '' : saveBar());
   $('#mode').textContent = mode === 'gh' ? `متصل به ${gh.owner}/${gh.repo}` : 'حالت آزمایشی (فقط همین مرورگر)';
   $('#save').textContent = mode === 'gh' ? 'ذخیره و انتشار' : 'ذخیره'; document.querySelectorAll('.savebar .btn').forEach(b => b.textContent = $('#save').textContent);
   $('#view-site').href = siteUrl();
@@ -335,9 +340,10 @@ function paneSocial() {
   <div class="card"><h2>فرم تماس</h2><p class="mute">برای اینکه پیام‌های فرم سایت به ایمیل شما برسد: به web3forms.com بروید، ایمیل خود را وارد کنید، «Access Key» را که برایتان ایمیل می‌شود اینجا بگذارید.</p>${one('کلید فرم (Access Key)', 'settings.formKey', 'dir="ltr" autocomplete="off"')}</div>`;
 }
 function paneLook() {
+  const pagesCard = `<div class="card"><h2>بخش‌های سایت</h2><p class="mute">هر بخشی را که نمی‌خواهید فعلاً در سایت دیده شود، تیکش را بردارید. صفحه اول همیشه نمایش داده می‌شود.</p>${PAGES.map(([k, n]) => `<label class="check"><input type="checkbox" data-p="${pagePath(k)}" ${pageIsOn(k) ? 'checked' : ''}>${n}</label>`).join('')}</div>`;
   const presets = ['#ff3d2e', '#ff7a1a', '#f4c430', '#2ec5b6', '#4d8dff', '#ff6fa8', '#ffffff'];
   const a = safeColor(C.settings.accent);
-  return `<div class="card"><h2>رنگ اصلی سایت</h2><p class="mute">رنگ دکمه‌ها، نشانگر پخش و جزئیات.</p>
+  return pagesCard + `<div class="card"><h2>رنگ اصلی سایت</h2><p class="mute">رنگ دکمه‌ها، نشانگر پخش و جزئیات.</p>
     <div class="presets">${presets.map(c => `<button type="button" data-act="accent" data-c="${c}" style="background:${c}" aria-pressed="${a === c}" aria-label="${c}"></button>`).join('')}<input type="color" data-p="settings.accent" value="${a}" aria-label="رنگ دلخواه"></div></div>
     <div class="card"><label>زبان پیش‌فرض سایت<select data-p="settings.defaultLang"><option value="fa" ${C.settings.defaultLang !== 'en' ? 'selected' : ''}>فارسی</option><option value="en" ${C.settings.defaultLang === 'en' ? 'selected' : ''}>English</option></select></label><p class="hint">بازدیدکننده همیشه می‌تواند با دکمه بالای سایت زبان را عوض کند.</p></div>`;
 }
@@ -416,7 +422,7 @@ $('#dlg').addEventListener('close', () => { if (dlgOpen) { dlgOpen = null; rende
 $('#save').addEventListener('click', save);
 $('#logout').addEventListener('click', async () => { if (dirty && !await ask('خروج', 'تغییرات ذخیره‌نشده از بین می‌رود. خارج می‌شوید؟', 'بله، خارج شو')) return; setDirty(false); logout(); });
 
-function enter() { C.shop ||= { enabled: false }; C.shop.products ||= []; C.shop.title ||= { fa: '', en: '' }; C.shop.lead ||= { fa: '', en: '' }; C.works ||= []; C.categories ||= []; C.services ||= []; C.process ||= []; C.packages ||= []; C.faq ||= []; C.testimonials ||= []; C.clients ||= []; C.stats ||= []; C.hero ||= {}; C.about ||= {}; C.about.skills ||= []; C.social ||= {}; $('#login').hidden = true; $('#main').hidden = false; $('#gh-err').hidden = true; render(); bumpIdle(); }
+function enter() { C.settings.pages ||= {}; C.shop ||= { enabled: false }; C.shop.products ||= []; C.shop.title ||= { fa: '', en: '' }; C.shop.lead ||= { fa: '', en: '' }; C.works ||= []; C.categories ||= []; C.services ||= []; C.process ||= []; C.packages ||= []; C.faq ||= []; C.testimonials ||= []; C.clients ||= []; C.stats ||= []; C.hero ||= {}; C.about ||= {}; C.about.skills ||= []; C.social ||= {}; $('#login').hidden = true; $('#main').hidden = false; $('#gh-err').hidden = true; render(); bumpIdle(); }
 $('#gh-form').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('#gh-go'), err = $('#gh-err'); err.hidden = true; btn.disabled = true; btn.textContent = 'در حال اتصال…';
   try { await loginGh($('#gh-owner').value.trim(), $('#gh-repo').value.trim(), $('#gh-token').value.trim()); $('#gh-token').value = ''; enter(); }
