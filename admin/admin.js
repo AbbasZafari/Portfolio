@@ -118,6 +118,7 @@ const attrEsc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot
 function headHtml(html) {
   const st = C.settings || {}, name = t(st.siteName, 'fa') || t(st.siteName, 'en'), role = t(st.role, 'fa') || t(st.role, 'en');
   const title = attrEsc(role ? `${name} | ${role}` : name);
+  const nameEn = t(st.siteName, 'en') || name, roleEn = t(st.role, 'en') || role, titleEn = attrEsc(roleEn ? `${nameEn} | ${roleEn}` : nameEn);
   const desc = attrEsc([role, 'نمونه‌کارهای تدوین ریلز اینستاگرام، ویدیوی یوتیوب، تامنیل و کاور'].filter(Boolean).join(' — '));
   const img = st.avatar && /^media\//.test(st.avatar) ? attrEsc(new URL(st.avatar, siteUrl()).href) : '';
   let h = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
@@ -125,6 +126,8 @@ function headHtml(html) {
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`)
     .replace(/(<b id="brand">)[^<]*(<\/b>)/, `$1${attrEsc(name)}$2`)
+    .replace(/<meta name="pf-title-en" content="[^"]*">/, `<meta name="pf-title-en" content="${titleEn}">`)
+    .replace(/<meta name="pf-name-en" content="[^"]*">/, `<meta name="pf-name-en" content="${attrEsc(nameEn)}">`)
     .replace(/\n?<meta property="og:image" content="[^"]*">/, '');
   if (img) h = h.replace(/(<meta property="og:description" content="[^"]*">)/, `$1\n<meta property="og:image" content="${img}">`);
   return h;
