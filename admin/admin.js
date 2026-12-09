@@ -80,7 +80,7 @@ async function deleteFile(path) {
   const j = await r.json();
   await gapi(repoPath(path), { method: 'DELETE', body: JSON.stringify({ message: 'حذف فایل ' + path, sha: j.sha, branch: gh.branch }) });
 }
-const siteUrl = () => mode === 'gh' ? (gh.repo.toLowerCase() === gh.owner.toLowerCase() + '.github.io' ? `https://${gh.owner}.github.io/` : `https://${gh.owner}.github.io/${gh.repo}/`) : '../index.html';
+const siteUrl = () => new URL('../', location.href).href;
 
 let repoKB = 0;
 async function loginGh(owner, repo, token) {
