@@ -528,7 +528,7 @@
     }
   ],
   "shop": {
-    "enabled": true,
+    "enabled": false,
     "products": [],
     "title": {
       "fa": "",
