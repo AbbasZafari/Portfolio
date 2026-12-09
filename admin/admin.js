@@ -107,7 +107,7 @@ function bumpIdle() { clearTimeout(idleT); if (mode === 'gh') idleT = setTimeout
 ['click', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, bumpIdle, { passive: true }));
 function logout(msg) {
   try { sessionStorage.removeItem('pf-gh'); } catch {}
-  gh = null; mode = ''; C = null; vault = null; vaultKey = null; lastCode = null; setDirty(false);
+  gh = null; mode = ''; C = null; vault = null; vaultKey = null; dkRaw = null; lastCode = null; recShow = null; needPass = false; forgot = false; setDirty(false);
   $('#main').hidden = true; $('#login').hidden = false; $('#gh-token').value = '';
   if (msg) { $('#gh-err').textContent = msg; $('#gh-err').hidden = false; }
 }
@@ -336,22 +336,45 @@ function paneCustom() {
 }
 /* ---------- locked product files, download codes, and the password-protected customer book ---------- */
 const LK = PF.lock, te8 = new TextEncoder();
-let vault = null, vaultKey = null, sealP = null, lastCode = null, crmQ = '';
+let vault = null, vaultKey = null, dkRaw = null, sealP = null, lastCode = null, crmQ = '', recShow = null, needPass = false, forgot = false;
 const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-function randomCode() { let out = ''; const b = new Uint8Array(32); while (out.length < 12) { crypto.getRandomValues(b); for (const x of b) if (x < 248 && out.length < 12) out += CODE_ABC[x % 31]; } return out.match(/.{4}/g).join('-'); }
+function randomCode(n = 12) { let out = ''; const b = new Uint8Array(64); while (out.length < n) { crypto.getRandomValues(b); for (const x of b) if (x < 248 && out.length < n) out += CODE_ABC[x % 31]; } return out.match(/.{4}/g).join('-'); }
 const prodById = id => (C.shop?.products || []).find(p => p.id === id);
+// The book is encrypted with a random data key. That key is stored twice: locked with the owner's password, and locked with a recovery key.
+const newSalt = () => LK.b64e(crypto.getRandomValues(new Uint8Array(16)));
+async function setPassword(pass) {
+  const salt = newSalt(), { iv, data } = await LK.enc(await LK.derive(pass, 'pf-vault:' + salt, LK.VAULT_ITERS), dkRaw);
+  C.vault = { ...C.vault, v: 2, salt, wp: { iv, w: LK.b64e(data) } };
+}
+async function newRecovery() {
+  const rc = randomCode(24), rsalt = newSalt(), { iv, data } = await LK.enc(await LK.derive(LK.norm(rc), 'pf-rec:' + rsalt, LK.VAULT_ITERS), dkRaw);
+  C.vault = { ...C.vault, rsalt, wr: { iv, w: LK.b64e(data) } }; recShow = rc;
+}
+async function useDK(raw) { dkRaw = new Uint8Array(raw); vaultKey = await LK.raw(dkRaw); }
+async function readBook() {
+  const v = C.vault; vault = JSON.parse(new TextDecoder().decode(await LK.dec(vaultKey, v.iv, LK.b64d(v.data))));
+  vault.customers ||= []; vault.orders ||= []; vault.keys ||= {};
+}
 async function vaultCreate(pass) {
-  const salt = LK.b64e(crypto.getRandomValues(new Uint8Array(16)));
-  vaultKey = await LK.derive(pass, 'pf-vault:' + salt, LK.VAULT_ITERS);
-  vault = { customers: [], orders: [], keys: {} }; C.vault = { salt }; await vaultSeal();
+  await useDK(crypto.getRandomValues(new Uint8Array(32)));
+  vault = { customers: [], orders: [], keys: {} }; C.vault = { v: 2 }; await setPassword(pass); await newRecovery(); await vaultSeal();
 }
 async function vaultOpen(pass) {
-  const v = C.vault, key = await LK.derive(pass, 'pf-vault:' + v.salt, LK.VAULT_ITERS);
-  const plain = await LK.dec(key, v.iv, LK.b64d(v.data)); // throws on a wrong password
-  vault = JSON.parse(new TextDecoder().decode(plain)); vault.customers ||= []; vault.orders ||= []; vault.keys ||= {}; vaultKey = key;
+  const v = C.vault;
+  if (v.v !== 2) { // first version: the password key encrypted the book directly. Move it to the new layout and make a recovery key.
+    vaultKey = await LK.derive(pass, 'pf-vault:' + v.salt, LK.VAULT_ITERS); await readBook();
+    const book = vault; await useDK(crypto.getRandomValues(new Uint8Array(32))); vault = book; C.vault = { v: 2 }; await setPassword(pass); await newRecovery(); await vaultSeal(); return;
+  }
+  await useDK(await LK.dec(await LK.derive(pass, 'pf-vault:' + v.salt, LK.VAULT_ITERS), v.wp.iv, LK.b64d(v.wp.w))); // throws on a wrong password
+  await readBook();
+}
+async function vaultRecover(rc) {
+  const v = C.vault; if (!v.wr) throw new Error('no-recovery');
+  await useDK(await LK.dec(await LK.derive(LK.norm(rc), 'pf-rec:' + v.rsalt, LK.VAULT_ITERS), v.wr.iv, LK.b64d(v.wr.w)));
+  await readBook(); needPass = true;
 }
 function vaultSeal() {
-  sealP = (async () => { const { iv, data } = await LK.enc(vaultKey, te8.encode(JSON.stringify(vault))); C.vault = { salt: C.vault.salt, iv, data: LK.b64e(data), v: 1 }; setDirty(true); })();
+  sealP = (async () => { const { iv, data } = await LK.enc(vaultKey, te8.encode(JSON.stringify(vault))); C.vault = { ...C.vault, iv, data: LK.b64e(data) }; setDirty(true); })();
   return sealP;
 }
 let sealT = 0; const sealSoon = () => { setDirty(true); clearTimeout(sealT); sealT = setTimeout(vaultSeal, 400); };
@@ -402,17 +425,25 @@ function paneCrm() {
   if (!C.vault?.salt) return `<p class="intro">اینجا دفتر مشتری‌ها و سفارش‌های شما ساخته می‌شود و کد دانلود فایل‌ها را هم همین‌جا می‌سازید. همه اطلاعات این دفتر با رمزی که الان انتخاب می‌کنید قفل می‌شود تا هیچ‌کس جز شما نتواند آن را ببیند.</p>
     <div class="card"><h2>ساختن دفتر رمزدار</h2>
     <label>رمز دفتر (حداقل ۱۰ حرف)<input type="password" id="vp1" dir="ltr" autocomplete="new-password"></label><label>تکرار رمز<input type="password" id="vp2" dir="ltr" autocomplete="new-password"></label>
-    <p class="msg err">⚠️ این رمز را جایی امن یادداشت کنید (مثلاً مدیر رمز عبور). اگر فراموشش کنید، هیچ راهی برای باز کردن دفتر نیست؛ نه برای شما، نه برای هیچ‌کس دیگر. این رمز با کلید گیت‌هاب فرق دارد.</p>
+    <p class="msg info">این رمز با کلید گیت‌هاب فرق دارد. بعد از ساختن دفتر، یک «کلید بازیابی» هم به شما داده می‌شود تا اگر روزی رمز را فراموش کردید، با آن دفتر را باز کنید و رمز تازه بگذارید. کلید بازیابی را حتماً ذخیره کنید.</p>
     <button class="btn pri" type="button" data-act="vaultCreate">ساختن دفتر</button></div>`;
   if (!vault) return `<div class="card"><h2>باز کردن دفتر مشتری‌ها</h2><p class="mute">رمز دفتر را وارد کنید. دفتر تا وقتی از پنل خارج نشوید باز می‌ماند.</p>
-    <label>رمز دفتر<input type="password" id="vp" dir="ltr" autocomplete="current-password"></label><button class="btn pri" type="button" data-act="vaultOpen">باز کردن</button></div>`;
+    <label>رمز دفتر<input type="password" id="vp" dir="ltr" autocomplete="current-password"></label><div class="row"><button class="btn pri" type="button" data-act="vaultOpen">باز کردن</button><button class="btn sm sec" type="button" data-act="forgot">رمز را فراموش کرده‌ام</button></div></div>
+    ${forgot ? `<div class="card"><h2>باز کردن با کلید بازیابی</h2><p class="mute">کلید بازیابی ۲۴ حرفی را که موقع ساختن دفتر ذخیره کردید (فایل «کلید-بازیابی-دفتر» یا یادداشت کاغذی) وارد کنید. بعد از باز شدن، یک رمز تازه می‌گذارید.</p>
+    <label>کلید بازیابی<input id="vrc" dir="ltr" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" spellcheck="false" autocomplete="off"></label><button class="btn pri" type="button" data-act="vaultRecover">باز کردن با کلید بازیابی</button></div>` : ''}`;
   const sellable = (C.shop?.products || []).filter(p => p.file?.path && vault.keys[p.id]);
   const q = crmQ.trim().toLowerCase(), match = c => !q || [c.name, c.phone, c.email, c.note].some(x => String(x || '').toLowerCase().includes(q));
   const res = lastCode ? (() => { const o = vault.orders.find(x => x.id === lastCode); if (!o) return ''; const m = buyerMsg(o), wa = waLink(vault.customers.find(c => c.id === o.cid)?.phone, m);
     return `<div class="card hot-card"><h2>✅ کد ساخته شد</h2><p class="code-big" dir="ltr">${esc(o.code)}</p><p class="hint">کد حدود ۱ تا ۲ دقیقه بعد از انتشار فعال می‌شود. این پیام را برای خریدار بفرستید:</p><textarea readonly rows="7" id="msg-${o.id}">${esc(m)}</textarea>
     <div class="row"><button class="btn sm pri" type="button" data-act="copyMsg" data-o="${o.id}">کپی پیام</button>${wa ? `<a class="btn sm sec" href="${esc(wa)}" target="_blank" rel="noopener">ارسال در واتساپ</a>` : ''}</div></div>`; })() : '';
   const orders = [...vault.orders].reverse().filter(o => !q || match(vault.customers.find(c => c.id === o.cid) || {}) || String(o.code).toLowerCase().includes(q));
-  return `<p class="intro">اطلاعات این تب با رمز شما قفل است و فقط خودتان می‌بینید. برای هر خرید: مطمئن شوید پول رسیده، فروش را ثبت کنید و کد دانلود را برای خریدار بفرستید.</p>${res}
+  const recCard = recShow ? `<div class="card hot-card"><h2>🔑 کلید بازیابی دفتر</h2><p>اگر روزی رمز دفتر را فراموش کنید، فقط با این کلید می‌توانید دفتر را باز کنید. همین الان آن را ذخیره کنید؛ <b>دیگر نشان داده نمی‌شود</b>.</p>
+    <p class="code-big" dir="ltr" style="font-size:clamp(18px,3.4vw,26px)">${esc(recShow)}</p>
+    <ul class="hint" style="margin:0;padding-inline-start:18px;line-height:2"><li>«دانلود فایل کلید» را بزنید و فایل را جایی غیر از همین کامپیوتر هم نگه دارید (فلش، ایمیل خودتان، گوگل‌درایو).</li><li>یا روی کاغذ بنویسید و جای امن بگذارید.</li><li>این کلید را به هیچ‌کس ندهید.</li></ul>
+    <div class="row"><button class="btn sm pri" type="button" data-act="recDl">دانلود فایل کلید</button><button class="btn sm sec" type="button" data-act="recCopy">کپی</button><button class="btn sm sec" type="button" data-act="recDone">ذخیره کردم</button></div></div>` : '';
+  const passCard = needPass ? `<div class="card hot-card"><h2>رمز تازه دفتر</h2><p class="mute">دفتر با کلید بازیابی باز شد. حالا یک رمز تازه بگذارید.</p>
+    <label>رمز تازه (حداقل ۱۰ حرف)<input type="password" id="np1" dir="ltr" autocomplete="new-password"></label><label>تکرار رمز<input type="password" id="np2" dir="ltr" autocomplete="new-password"></label><button class="btn pri" type="button" data-act="passSet">ثبت رمز تازه</button></div>` : '';
+  return `${recCard}${passCard}<p class="intro">اطلاعات این تب با رمز شما قفل است و فقط خودتان می‌بینید. برای هر خرید: مطمئن شوید پول رسیده، فروش را ثبت کنید و کد دانلود را برای خریدار بفرستید.</p>${res}
   <div class="card"><h2>ثبت فروش و ساخت کد دانلود</h2>
     ${sellable.length ? `<label>محصول<select id="o-p">${sellable.map(p => `<option value="${esc(p.id)}">${esc(t(p.title, 'fa') || 'بدون نام')}</option>`).join('')}</select></label>
     <label>خریدار<select id="o-c"><option value="">+ خریدار جدید (پایین بنویسید)</option>${vault.customers.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.phone ? ' · ' + esc(c.phone) : ''}</option>`).join('')}</select></label>
@@ -431,7 +462,11 @@ function paneCrm() {
     <div class="two"><label>نام<input data-vp="customers.${i}.name" value="${esc(c.name || '')}"></label><label>موبایل<input data-vp="customers.${i}.phone" dir="ltr" value="${esc(c.phone || '')}"></label></div>
     <div class="two"><label>ایمیل<input data-vp="customers.${i}.email" dir="ltr" value="${esc(c.email || '')}"></label><label>از کجا آشنا شد / منبع<input data-vp="customers.${i}.source" value="${esc(c.source || '')}"></label></div>
     <label>یادداشت<textarea data-vp="customers.${i}.note">${esc(c.note || '')}</textarea></label></div>` : '').join('')}
-  <div class="row"><button class="btn sec" type="button" data-act="custAdd">+ افزودن مخاطب</button><button class="btn sec" type="button" data-act="vaultLock">قفل کردن دفتر</button></div>`;
+  <div class="row"><button class="btn sec" type="button" data-act="custAdd">+ افزودن مخاطب</button><button class="btn sec" type="button" data-act="vaultLock">قفل کردن دفتر</button></div>
+  <div class="card" style="margin-top:16px"><h2>امنیت دفتر</h2>
+    ${needPass ? '' : `<details><summary>تغییر رمز دفتر</summary><label>رمز تازه (حداقل ۱۰ حرف)<input type="password" id="np1" dir="ltr" autocomplete="new-password"></label><label>تکرار رمز<input type="password" id="np2" dir="ltr" autocomplete="new-password"></label><button class="btn sm pri" type="button" data-act="passSet">ثبت رمز تازه</button></details>`}
+    <p class="hint">اگر کلید بازیابی را گم کرده‌اید یا فکر می‌کنید کسی آن را دیده، یک کلید تازه بسازید؛ کلید قبلی از کار می‌افتد.</p><button class="btn sm sec" type="button" data-act="recNew">ساختن کلید بازیابی تازه</button>
+    <p class="hint">پشتیبان اضافه: هر چند وقت یک بار «دانلود فهرست (اکسل)» را بزنید تا یک نسخه از مخاطبین روی کامپیوترتان هم باشد.</p></div>`;
 }
 function paneShop() {
   const sh = C.shop, ck = (k, label) => `<label class="check"><input type="checkbox" data-p="shop.${k}" ${sh[k] !== false ? 'checked' : ''}>${label}</label>`;
@@ -476,9 +511,16 @@ function paneBackup() {
 
 /* ---------- actions ---------- */
 const ACTS = {
-  async vaultCreate() { const a = $('#vp1').value, b = $('#vp2').value; if (a.length < 10) return toast('رمز باید حداقل ۱۰ حرف باشد.', true); if (a !== b) return toast('دو رمز یکی نیستند.', true); toast('در حال ساختن دفتر…'); await vaultCreate(a); render(); toast('دفتر ساخته شد. «ذخیره و انتشار» را بزنید.'); },
-  async vaultOpen() { toast('در حال باز کردن…'); try { await vaultOpen($('#vp').value); render(); toast('دفتر باز شد.'); } catch { toast('رمز درست نیست.', true); } },
-  async vaultLock() { if (sealP) await sealP; vault = null; vaultKey = null; lastCode = null; render(); toast('دفتر قفل شد.'); },
+  async vaultCreate() { const a = $('#vp1').value, b = $('#vp2').value; if (a.length < 10) return toast('رمز باید حداقل ۱۰ حرف باشد.', true); if (a !== b) return toast('دو رمز یکی نیستند.', true); toast('در حال ساختن دفتر…'); await vaultCreate(a); render(); toast('دفتر ساخته شد. کلید بازیابی را ذخیره کنید و «ذخیره و انتشار» را بزنید.'); },
+  async vaultOpen() { toast('در حال باز کردن…'); try { await vaultOpen($('#vp').value); forgot = false; render(); toast(recShow ? 'دفتر باز شد. کلید بازیابی را ذخیره کنید و «ذخیره و انتشار» را بزنید.' : 'دفتر باز شد.'); } catch { toast('رمز درست نیست.', true); } },
+  forgot() { forgot = true; render(); setTimeout(() => $('#vrc')?.focus(), 50); },
+  async vaultRecover() { toast('در حال باز کردن…'); try { await vaultRecover($('#vrc').value); forgot = false; render(); toast('دفتر باز شد. یک رمز تازه بگذارید.'); } catch { toast('کلید بازیابی درست نیست.', true); } },
+  async passSet() { const a = $('#np1').value, b = $('#np2').value; if (a.length < 10) return toast('رمز باید حداقل ۱۰ حرف باشد.', true); if (a !== b) return toast('دو رمز یکی نیستند.', true); toast('در حال ثبت…'); await setPassword(a); needPass = false; await vaultSeal(); render(); await save(); toast('رمز تازه ثبت و منتشر شد.'); },
+  async recNew() { if (!await ask('کلید بازیابی تازه', 'کلید بازیابی قبلی از کار می‌افتد و یک کلید تازه ساخته می‌شود. ادامه می‌دهید؟', 'بله، بساز')) return; toast('در حال ساختن…'); await newRecovery(); await vaultSeal(); render(); scrollTo({ top: 0, behavior: 'smooth' }); },
+  recDl() { const txt = `کلید بازیابی دفتر مشتری‌های سایت\r\n${siteUrl()}\r\n\r\n${recShow}\r\n\r\nاین کلید را به هیچ‌کس ندهید. اگر رمز دفتر را فراموش کردید: پنل › مشتری‌ها و سفارش‌ها › «رمز را فراموش کرده‌ام».\r\nساخته‌شده در ${today()}`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/plain' })); a.download = 'کلید-بازیابی-دفتر.txt'; document.body.append(a); a.click(); a.remove(); },
+  recCopy() { try { navigator.clipboard.writeText(recShow).then(() => toast('کلید کپی شد.')); } catch {} },
+  async recDone() { if (!await ask('ذخیره کلید', 'مطمئنید کلید بازیابی را جایی امن ذخیره کرده‌اید؟ بعد از این دیگر نشان داده نمی‌شود.', 'بله، ذخیره کردم')) return; recShow = null; render(); if (dirty) await save(); },
+  async vaultLock() { if (recShow && !await ask('کلید بازیابی', 'کلید بازیابی هنوز ذخیره نشده. اگر قفل کنید دیگر نشان داده نمی‌شود. قفل شود؟', 'بله، قفل کن')) return; if (sealP) await sealP; vault = null; vaultKey = null; dkRaw = null; lastCode = null; recShow = null; needPass = false; render(); toast('دفتر قفل شد.'); },
   async orderAdd() {
     const pid = $('#o-p').value; let cid = $('#o-c').value;
     if (!cid) { const name = $('#o-n').value.trim(); if (!name) return toast('نام خریدار را بنویسید یا از فهرست انتخاب کنید.', true); cid = uid('u'); vault.customers.push({ id: cid, name, phone: $('#o-ph').value.trim(), email: $('#o-em').value.trim(), source: 'خرید', note: '', created: today() }); }
